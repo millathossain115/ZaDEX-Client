@@ -9,9 +9,19 @@ const RiderDeliveryList = () => {
     const axiosSecure = useAxiosSecure();
     const { deliveryList, loading, refetch } = useRiderDashboardData();
     const [actingId, setActingId] = useState('');
+    const [confirmDeclineId, setConfirmDeclineId] = useState('');
+    const [searchQuery, setSearchQuery] = useState('');
+    const [viewMode, setViewMode] = useState('card'); // desktop toggle: 'card' | 'table'
+    const [toast, setToast] = useState({ show: false, type: '', message: '' });
+
+    const showToast = (type, message) => {
+        setToast({ show: true, type, message });
+        setTimeout(() => setToast({ show: false, type: '', message: '' }), 3000);
+    };
 
     const updateDecision = async (parcel, type) => {
         setActingId(parcel._id);
+        setConfirmDeclineId('');
 
         try {
             if (type === 'accept') {
@@ -20,6 +30,7 @@ const RiderDeliveryList = () => {
                     status: 'accepted',
                     acceptedAt: new Date().toISOString(),
                 });
+                showToast('success', 'Assignment accepted.');
             } else {
                 await axiosSecure.put(`/parcels/${parcel._id}`, {
                     assignedRider: '',
@@ -28,11 +39,13 @@ const RiderDeliveryList = () => {
                     status: 'pending',
                     rejectedAt: new Date().toISOString(),
                 });
+                showToast('success', 'Assignment declined.');
             }
 
             refetch();
         } catch (err) {
             console.error(`Failed to ${type} parcel:`, err);
+            showToast('error', `Failed to ${type} assignment.`);
         } finally {
             setActingId('');
         }
@@ -42,91 +55,257 @@ const RiderDeliveryList = () => {
         return <RiderAccessGate><RiderDeliveryListLoader /></RiderAccessGate>;
     }
 
+    const q = searchQuery.trim().toLowerCase();
+    const filteredList = deliveryList.filter((parcel) => {
+        if (!q) return true;
+        return [
+            parcel.parcelName,
+            parcel.senderName,
+            parcel.senderDistrict,
+            parcel.receiverDistrict,
+            parcel.receiverName,
+            parcel._id,
+        ].some((v) => String(v || '').toLowerCase().includes(q));
+    });
+
     return (
         <RiderAccessGate>
-            <div className="space-y-4">
+            <div className="space-y-5">
+                {toast.show && (
+                    <div className={`fixed top-6 right-6 z-50 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium ${
+                        toast.type === 'success'
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : 'bg-red-50 text-red-700 border-red-200'
+                    }`}>
+                        {toast.message}
+                    </div>
+                )}
+
+                {/* Header */}
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                     <div>
                         <h1 className="text-2xl font-semibold text-gray-900">Delivery List</h1>
-                        <p className="mt-1 text-sm text-gray-500">Review assigned parcels and accept the routes you can take.</p>
+                        <p className="mt-0.5 text-sm text-gray-500">Review assigned parcels and accept routes you can take.</p>
                     </div>
                     <div className="w-fit rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-medium text-gray-600 tabular-nums">
                         {deliveryList.length} pending
                     </div>
                 </div>
 
-                {deliveryList.length === 0 ? (
-                    <EmptyState
-                        title="No fresh jobs right now"
-                        description="When admin assigns a parcel to you, it will show up here with the reward and pickup route."
-                    />
-                ) : (
-                    <div className="rounded-2xl border border-gray-100 bg-white p-3 shadow-sm">
-                        <div className="flex items-center justify-between px-2 pb-3">
-                            <p className="text-xs font-medium text-gray-500">Assigned queue</p>
-                            <p className="text-xs font-semibold text-gray-500">Reward, route, receiver and decision</p>
+                {/* Toolbar */}
+                {deliveryList.length > 0 && (
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                        <div className="relative flex-1 max-w-md">
+                            <svg className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                            <input
+                                type="text"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder="Search by parcel, sender, district, or ID"
+                                className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#03373D]/25 focus:border-[#03373D] transition-colors duration-150"
+                            />
                         </div>
 
-                        {deliveryList.map(parcel => (
-                            <div key={parcel._id} className="mb-3 rounded-2xl border border-gray-100 bg-white px-4 py-3 transition hover:border-emerald-100 hover:bg-emerald-50/30 hover:shadow-sm last:mb-0">
-                                <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                                    <div className="min-w-0 pr-0 sm:pr-4">
-                                        <p className="text-xs font-medium text-gray-500">Sender</p>
-                                        <h2 className="mt-1 truncate text-lg font-semibold text-gray-900">{parcel.senderName || parcel.name || 'Unknown sender'}</h2>
-                                        <p className="mt-0.5 text-xs font-semibold text-gray-500">
-                                            Parcel #{parcel._id?.slice(-6)} <span className="text-gray-300">/</span> {parcel.parcelName || 'Assigned Parcel'}
-                                        </p>
+                        {/* Desktop-only Card / Table Toggle */}
+                        <div className="hidden lg:inline-flex items-center bg-white border border-gray-200 rounded-xl p-1 self-end">
+                            <button
+                                type="button"
+                                onClick={() => setViewMode('card')}
+                                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer ${
+                                    viewMode === 'card' ? 'bg-[#03373D] text-white' : 'text-gray-600 hover:text-gray-900'
+                                }`}
+                            >
+                                Cards
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setViewMode('table')}
+                                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer ${
+                                    viewMode === 'table' ? 'bg-[#03373D] text-white' : 'text-gray-600 hover:text-gray-900'
+                                }`}
+                            >
+                                Table
+                            </button>
+                        </div>
+                    </div>
+                )}
+
+                {deliveryList.length === 0 ? (
+                    <div className="rounded-2xl border border-gray-200 bg-white p-10 text-center">
+                        <h2 className="text-base font-semibold text-gray-900">No fresh jobs right now</h2>
+                        <p className="mt-1 text-sm text-gray-500">When admin assigns a parcel to you, it will appear here.</p>
+                    </div>
+                ) : filteredList.length === 0 ? (
+                    <div className="rounded-2xl border border-gray-200 bg-white p-10 text-center">
+                        <p className="text-sm font-medium text-gray-700 mb-3">No matching assignments</p>
+                        <button
+                            type="button"
+                            onClick={() => setSearchQuery('')}
+                            className="px-4 py-2 rounded-xl bg-gray-100 text-xs font-medium text-gray-700 hover:bg-gray-200 cursor-pointer"
+                        >
+                            Clear search
+                        </button>
+                    </div>
+                ) : (
+                    <>
+                        {/* Mobile & Tablet: Always Card View; Desktop: Card View when selected */}
+                        <div className={`${viewMode === 'card' ? 'grid' : 'grid lg:hidden'} grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4`}>
+                            {filteredList.map((parcel) => (
+                                <div key={parcel._id} className="rounded-xl border border-gray-200 bg-white p-5 flex flex-col justify-between gap-4">
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div className="min-w-0">
+                                            <p className="text-xs text-gray-500">Sender</p>
+                                            <h2 className="mt-0.5 truncate text-base font-semibold text-gray-900">
+                                                {parcel.senderName || parcel.name || 'Unknown sender'}
+                                            </h2>
+                                            <p className="text-xs text-gray-500 truncate mt-0.5">
+                                                {parcel.parcelName || 'Parcel'} · {parcel.parcelWeight || 0} kg
+                                            </p>
+                                        </div>
+                                        <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-medium ${getStatusBadgeClass(parcel.status)}`}>
+                                            {getStatusLabel(parcel.status)}
+                                        </span>
                                     </div>
-                                    <span className={`w-fit shrink-0 rounded-full border px-3 py-1 text-xs font-medium ${getStatusBadgeClass(parcel.status)}`}>
-                                        {getStatusLabel(parcel.status)}
-                                    </span>
-                                </div>
 
-                                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
-                                    <InfoCard label="Pickup" value={parcel.senderAddress || parcel.senderDistrict || 'Not provided'} />
-                                    <InfoCard label="Drop-off" value={parcel.receiverAddress || parcel.receiverDistrict || 'Not provided'} />
-                                    <InfoCard label="Receiver" value={`${parcel.receiverName || 'Unknown receiver'}${parcel.receiverPhone ? ` / ${parcel.receiverPhone}` : ''}`} />
-                                    <InfoCard label="Reward" value={formatCurrency(parcel.riderReward)} />
-                                    <InfoCard label="Pickup Date" value={formatDate(parcel.pickupDate || parcel.bookedAt)} />
-                                </div>
+                                    <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 grid grid-cols-2 gap-3 text-xs">
+                                        <div>
+                                            <p className="text-gray-500">Route</p>
+                                            <p className="font-semibold text-gray-900 mt-0.5 truncate">
+                                                {parcel.senderDistrict || '—'} → {parcel.receiverDistrict || '—'}
+                                            </p>
+                                        </div>
+                                        <div className="text-right">
+                                            <p className="text-gray-500">Pickup</p>
+                                            <p className="font-medium text-gray-900 mt-0.5 tabular-nums">{formatDate(parcel.pickupDate)}</p>
+                                        </div>
+                                    </div>
 
-                                <div className="mt-3 flex flex-col gap-2 border-t border-gray-100 pt-3 sm:flex-row sm:justify-end">
-                                    <button
-                                        onClick={() => updateDecision(parcel, 'accept')}
-                                        disabled={actingId === parcel._id}
-                                        className="rounded-xl bg-[#03373D] px-5 py-2.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#025a63] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
-                                    >
-                                        {actingId === parcel._id ? 'Working...' : 'Accept'}
-                                    </button>
-                                    <button
-                                        onClick={() => updateDecision(parcel, 'reject')}
-                                        disabled={actingId === parcel._id}
-                                        className="rounded-xl border border-rose-200 px-5 py-2.5 text-xs font-semibold text-rose-600 transition-colors duration-150 hover:border-rose-500 hover:bg-rose-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
-                                    >
-                                        Reject
-                                    </button>
+                                    <div className="flex items-center justify-between text-xs pt-1">
+                                        <div>
+                                            <p className="text-gray-500">Receiver</p>
+                                            <p className="font-medium text-gray-900">{parcel.receiverName || '—'}</p>
+                                        </div>
+                                        <div className="text-right">
+                                            <p className="text-gray-500">Reward</p>
+                                            <p className="text-base font-semibold text-emerald-600 tabular-nums">{formatCurrency(parcel.riderReward)}</p>
+                                        </div>
+                                    </div>
+
+                                    <div className="pt-3 border-t border-gray-100 flex items-center gap-2">
+                                        <button
+                                            type="button"
+                                            disabled={actingId === parcel._id}
+                                            onClick={() => updateDecision(parcel, 'accept')}
+                                            className="flex-1 rounded-lg bg-[#03373D] px-4 py-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#025a63] disabled:opacity-50 cursor-pointer"
+                                        >
+                                            {actingId === parcel._id ? 'Updating...' : 'Accept'}
+                                        </button>
+                                        {confirmDeclineId === parcel._id ? (
+                                            <>
+                                                <button
+                                                    type="button"
+                                                    disabled={actingId === parcel._id}
+                                                    onClick={() => updateDecision(parcel, 'decline')}
+                                                    className="rounded-lg bg-rose-600 px-3 py-2 text-xs font-semibold text-white hover:bg-rose-700 cursor-pointer"
+                                                >
+                                                    Confirm
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setConfirmDeclineId('')}
+                                                    className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50 cursor-pointer"
+                                                >
+                                                    Cancel
+                                                </button>
+                                            </>
+                                        ) : (
+                                            <button
+                                                type="button"
+                                                disabled={actingId === parcel._id}
+                                                onClick={() => setConfirmDeclineId(parcel._id)}
+                                                className="rounded-lg border border-rose-200 px-4 py-2 text-xs font-semibold text-rose-600 transition-colors duration-150 hover:bg-rose-50 disabled:opacity-50 cursor-pointer"
+                                            >
+                                                Decline
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* Desktop Table View */}
+                        {viewMode === 'table' && (
+                            <div className="hidden lg:block bg-white rounded-xl border border-gray-200 overflow-hidden">
+                                <div className="grid grid-cols-[1.3fr_1.4fr_1.1fr_0.8fr_0.8fr_1.2fr] gap-4 px-5 py-3.5 bg-gray-50 border-b border-gray-200 text-xs font-medium text-gray-500">
+                                    <div>Sender &amp; Parcel</div>
+                                    <div>Route</div>
+                                    <div>Receiver</div>
+                                    <div>Pickup</div>
+                                    <div>Reward</div>
+                                    <div className="text-right">Decision</div>
+                                </div>
+                                <div className="divide-y divide-gray-100">
+                                    {filteredList.map((parcel) => (
+                                        <div key={parcel._id} className="grid grid-cols-[1.3fr_1.4fr_1.1fr_0.8fr_0.8fr_1.2fr] gap-4 px-5 py-4 items-center hover:bg-gray-50 transition-colors duration-150 text-sm">
+                                            <div className="min-w-0">
+                                                <p className="font-semibold text-gray-900 truncate">{parcel.senderName || parcel.name || 'Unknown'}</p>
+                                                <p className="text-xs text-gray-500 truncate">{parcel.parcelName || 'Parcel'} · {parcel.parcelWeight || 0} kg</p>
+                                            </div>
+                                            <div className="min-w-0">
+                                                <p className="text-xs font-medium text-gray-900 truncate">
+                                                    {parcel.senderDistrict || '—'} → {parcel.receiverDistrict || '—'}
+                                                </p>
+                                            </div>
+                                            <div className="min-w-0">
+                                                <p className="text-xs font-medium text-gray-800 truncate">{parcel.receiverName || '—'}</p>
+                                            </div>
+                                            <div className="text-xs text-gray-600 tabular-nums">
+                                                {formatDate(parcel.pickupDate)}
+                                            </div>
+                                            <div className="font-semibold text-emerald-600 tabular-nums">
+                                                {formatCurrency(parcel.riderReward)}
+                                            </div>
+                                            <div className="flex items-center justify-end gap-2">
+                                                <button
+                                                    type="button"
+                                                    disabled={actingId === parcel._id}
+                                                    onClick={() => updateDecision(parcel, 'accept')}
+                                                    className="px-3 py-1.5 rounded-lg bg-[#03373D] text-white text-xs font-semibold hover:bg-[#025a63] cursor-pointer disabled:opacity-50"
+                                                >
+                                                    Accept
+                                                </button>
+                                                {confirmDeclineId === parcel._id ? (
+                                                    <button
+                                                        type="button"
+                                                        disabled={actingId === parcel._id}
+                                                        onClick={() => updateDecision(parcel, 'decline')}
+                                                        className="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 cursor-pointer"
+                                                    >
+                                                        Confirm
+                                                    </button>
+                                                ) : (
+                                                    <button
+                                                        type="button"
+                                                        disabled={actingId === parcel._id}
+                                                        onClick={() => setConfirmDeclineId(parcel._id)}
+                                                        className="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-600 text-xs font-semibold hover:bg-rose-50 cursor-pointer"
+                                                    >
+                                                        Decline
+                                                    </button>
+                                                )}
+                                            </div>
+                                        </div>
+                                    ))}
                                 </div>
                             </div>
-                        ))}
-                    </div>
+                        )}
+                    </>
                 )}
             </div>
         </RiderAccessGate>
     );
 };
-
-const InfoCard = ({ label, value }) => (
-    <div className="min-w-0 rounded-xl border border-gray-100 bg-gray-50 px-3 py-2">
-        <p className="text-xs font-medium text-gray-500">{label}</p>
-        <p className="mt-1 line-clamp-2 text-sm font-semibold leading-snug text-gray-900">{value}</p>
-    </div>
-);
-
-const EmptyState = ({ title, description }) => (
-    <div className="rounded-2xl border border-gray-100 bg-white px-5 py-8 text-center shadow-sm">
-        <h3 className="mb-2 text-lg font-bold text-gray-900">{title}</h3>
-        <p className="mx-auto max-w-xl text-sm text-gray-500">{description}</p>
-    </div>
-);
 
 export default RiderDeliveryList;
