@@ -103,17 +103,17 @@ const Payment = () => {
     return (
         <div className="max-w-3xl mx-auto py-8">
             <div className="mb-8">
-                <h1 className="text-3xl font-extrabold text-gray-900 mb-2">Complete Payment</h1>
+                <h1 className="text-2xl md:text-3xl font-semibold text-gray-900 mb-2">Complete Payment</h1>
                 <p className="text-gray-500">Choose your preferred payment method below to complete the booking for <span className="font-semibold text-gray-800">{parcel.parcelName || 'your parcel'}</span>.</p>
             </div>
 
-            <div className="bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden flex flex-col md:flex-row">
+            <div className="bg-white rounded-2xl shadow-xs border border-gray-200 overflow-hidden flex flex-col md:flex-row">
                 
                 {/* Left Side: Payment Summary */}
-                <div className="w-full md:w-5/12 bg-linear-to-br from-[#03373D] to-[#025a63] p-8 text-white flex flex-col justify-between">
+                <div className="w-full md:w-5/12 bg-[#03373D] p-8 text-white flex flex-col justify-between">
                     <div>
-                        <p className="text-white/70 text-sm font-semibold mb-1 uppercase tracking-wider">Amount Due</p>
-                        <h2 className="text-5xl font-extrabold mb-8">৳{parcel.totalCost || parcel.price || 0}</h2>
+                        <p className="text-white/75 text-xs font-medium mb-1">Amount Due</p>
+                        <h2 className="text-4xl font-semibold tabular-nums mb-8">৳{parcel.totalCost || parcel.price || 0}</h2>
                         
                         <div className="space-y-4">
                             <div className="border-b border-white/10 pb-4">
@@ -188,24 +188,24 @@ const Payment = () => {
                     )}
 
                     {selectedMethod && (
-                        <form onSubmit={handlePayment} className="space-y-5 animate-[fadeInUp_0.3s_ease-out]">
+                        <form onSubmit={handlePayment} className="space-y-5">
                             {selectedMethod === 'card' && (
                                 <>
                                     <div>
-                                        <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Name on Card</label>
+                                        <label className="block text-xs font-medium text-gray-600 mb-1.5">Name on Card</label>
                                         <input required type="text" value={cardName} onChange={e => setCardName(e.target.value)} placeholder="JOHN DOE" className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white text-gray-800 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#03373D]/30 focus:border-[#03373D] transition-all" />
                                     </div>
                                     <div>
-                                        <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Card Number</label>
+                                        <label className="block text-xs font-medium text-gray-600 mb-1.5">Card Number</label>
                                         <input required type="text" value={cardNumber} onChange={e => setCardNumber(e.target.value)} placeholder="0000 0000 0000 0000" className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white text-gray-800 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#03373D]/30 focus:border-[#03373D] transition-all font-mono tracking-widest" />
                                     </div>
                                     <div className="grid grid-cols-2 gap-4">
                                         <div>
-                                            <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Expiry Date</label>
+                                            <label className="block text-xs font-medium text-gray-600 mb-1.5">Expiry Date</label>
                                             <input required type="text" placeholder="MM/YY" className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white text-gray-800 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#03373D]/30 focus:border-[#03373D] transition-all" />
                                         </div>
                                         <div>
-                                            <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">CVC</label>
+                                            <label className="block text-xs font-medium text-gray-600 mb-1.5">CVC</label>
                                             <input required type="text" placeholder="123" className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white text-gray-800 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#03373D]/30 focus:border-[#03373D] transition-all" />
                                         </div>
                                     </div>
@@ -214,7 +214,7 @@ const Payment = () => {
 
                             {(selectedMethod === 'bkash' || selectedMethod === 'nagad') && (
                                 <div>
-                                    <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">
+                                    <label className="block text-xs font-medium text-gray-600 mb-1.5">
                                         {selectedMethod === 'bkash' ? 'bKash Account Number' : 'Nagad Account Number'}
                                     </label>
                                     <div className="relative">
@@ -236,12 +236,12 @@ const Payment = () => {
                             <button
                                 type="submit"
                                 disabled={isProcessing}
-                                className={`w-full mt-6 py-4 text-white font-bold text-sm rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg ${
-                                    isProcessing ? 'opacity-70 cursor-not-allowed' : 'hover:-translate-y-0.5 active:translate-y-0 cursor-pointer'
+                                className={`w-full mt-6 py-3.5 text-white font-semibold text-sm rounded-xl transition-colors duration-150 flex items-center justify-center gap-2 ${
+                                    isProcessing ? 'opacity-70 cursor-not-allowed' : 'active:scale-[0.99] cursor-pointer'
                                 } ${
-                                    selectedMethod === 'card' ? 'bg-[#03373D] hover:bg-[#025a63] shadow-[#03373D]/30' : 
-                                    selectedMethod === 'bkash' ? 'bg-[#e2136e] hover:bg-[#c90f60] shadow-[#e2136e]/30' : 
-                                    'bg-[#f37021] hover:bg-[#da621a] shadow-[#f37021]/30'
+                                    selectedMethod === 'card' ? 'bg-[#03373D] hover:bg-[#025a63]' : 
+                                    selectedMethod === 'bkash' ? 'bg-[#e2136e] hover:bg-[#c90f60]' : 
+                                    'bg-[#f37021] hover:bg-[#da621a]'
                                 }`}
                             >
                                 {isProcessing ? (

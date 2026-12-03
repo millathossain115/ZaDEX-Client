@@ -5,13 +5,13 @@ import useAxiosSecure from '@/shared/hooks/useAxiosSecure';
 
 const parcelTypes = [
     { value: '', label: 'Select parcel type' },
-    { value: 'document', label: '📄 Document' },
-    { value: 'small', label: '📦 Small Parcel (up to 1kg)' },
-    { value: 'medium', label: '📦 Medium Parcel (1-5kg)' },
-    { value: 'large', label: '📦 Large Parcel (5-15kg)' },
-    { value: 'fragile', label: '🔶 Fragile Item' },
-    { value: 'liquid', label: '💧 Liquid Item' },
-    { value: 'electronics', label: '💻 Electronics' },
+    { value: 'document', label: 'Document' },
+    { value: 'small', label: 'Small Parcel (up to 1kg)' },
+    { value: 'medium', label: 'Medium Parcel (1-5kg)' },
+    { value: 'large', label: 'Large Parcel (5-15kg)' },
+    { value: 'fragile', label: 'Fragile Item' },
+    { value: 'liquid', label: 'Liquid Item' },
+    { value: 'electronics', label: 'Electronics' },
 ];
 
 const districts = [
@@ -210,22 +210,22 @@ const AddParcel = () => {
     };
 
     // Shared input styling
-    const inputClass = "w-full pl-11 pr-4 py-2 rounded-xl border border-gray-200 bg-gray-50/50 text-gray-800 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#03373D]/30 focus:border-[#03373D] transition-all duration-200";
-    const selectClass = "w-full pl-11 pr-4 py-2 rounded-xl border border-gray-200 bg-gray-50/50 text-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#03373D]/30 focus:border-[#03373D] transition-all duration-200 appearance-none cursor-pointer";
-    const labelClass = "block text-sm font-semibold text-gray-700 mb-1";
+    const inputClass = "w-full pl-11 pr-4 py-2 rounded-xl border border-gray-200 bg-gray-50/50 text-gray-800 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#03373D]/30 focus:border-[#03373D] transition-colors duration-150";
+    const selectClass = "w-full pl-11 pr-4 py-2 rounded-xl border border-gray-200 bg-gray-50/50 text-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#03373D]/30 focus:border-[#03373D] transition-colors duration-150 appearance-none cursor-pointer";
+    const labelClass = "block text-sm font-medium text-gray-700 mb-1";
 
     return (
         <div className="bg-[#F0F0F0] min-h-screen">
             {/* Hero Section */}
             <div className="max-w-9/10 mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-3">
                 <div className="text-center mb-4">
-                    <div className="inline-flex items-center gap-2 bg-[#03373D]/10 px-4 py-1 rounded-full mb-2">
+                    <div className="inline-flex items-center gap-2 bg-[#03373D]/10 px-3 py-1 rounded-full mb-2">
                         <svg className="w-4 h-4 text-[#03373D]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
                         </svg>
-                        <span className="text-xs font-bold text-[#03373D] tracking-wide uppercase">New Booking</span>
+                        <span className="text-xs font-medium text-[#03373D]">New booking</span>
                     </div>
-                    <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-2">
+                    <h1 className="text-3xl md:text-4xl font-semibold text-gray-900 mb-2">
                         Enter your <span className="text-[#03373D]">Parcel Details</span>
                     </h1>
                     <p className="text-gray-500 max-w-2xl mx-auto text-base leading-relaxed">
@@ -238,7 +238,7 @@ const AddParcel = () => {
             <div className="max-w-9/10 mx-auto px-4 sm:px-6 lg:px-8 pb-10">
                 <form onSubmit={handleBookingClick}>
                     {/* ========== PARCEL INFO CARD ========== */}
-                    <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-5 mb-4">
+                    <div className="bg-white rounded-2xl shadow-xs border border-gray-200 p-5 mb-4">
                         <div className="flex items-center gap-3 mb-4">
                             <div className="w-9 h-9 bg-[#03373D] rounded-xl flex items-center justify-center">
                                 <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -312,7 +312,7 @@ const AddParcel = () => {
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 8l4 4m0 0l-4 4m4-4H3" />
                             </svg>
-                            <span className="text-[10px] font-bold tracking-widest uppercase">Sender & Receiver</span>
+                            <span className="text-xs font-medium text-gray-500">Sender &amp; Receiver</span>
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 8l4 4m0 0l-4 4m4-4H3" />
                             </svg>
@@ -323,7 +323,7 @@ const AddParcel = () => {
                     {/* ========== SENDER & RECEIVER SIDE BY SIDE ========== */}
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
                         {/* --- SENDER CARD --- */}
-                        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-5">
+                        <div className="bg-white rounded-2xl shadow-xs border border-gray-200 p-5">
                             <div className="flex items-center gap-3 mb-4">
                                 <div className="w-9 h-9 bg-emerald-500 rounded-xl flex items-center justify-center">
                                     <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -407,14 +407,14 @@ const AddParcel = () => {
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                             </svg>
                                         </div>
-                                        <textarea id="pickupInstruction" value={pickupInstruction} onChange={(e) => setPickupInstruction(e.target.value)} placeholder="e.g. Ring doorbell, call before arrival..." rows={2} className="w-full pl-11 pr-4 py-2 rounded-xl border border-gray-200 bg-gray-50/50 text-gray-800 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#03373D]/30 focus:border-[#03373D] transition-all duration-200 resize-none" />
+                                        <textarea id="pickupInstruction" value={pickupInstruction} onChange={(e) => setPickupInstruction(e.target.value)} placeholder="e.g. Ring doorbell, call before arrival..." rows={2} className="w-full pl-11 pr-4 py-2 rounded-xl border border-gray-200 bg-gray-50/50 text-gray-800 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#03373D]/30 focus:border-[#03373D] transition-colors duration-150 resize-none" />
                                     </div>
                                 </div>
                             </div>
                         </div>
 
                         {/* --- RECEIVER CARD --- */}
-                        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-5">
+                        <div className="bg-white rounded-2xl shadow-xs border border-gray-200 p-5">
                             <div className="flex items-center gap-3 mb-4">
                                 <div className="w-9 h-9 bg-blue-500 rounded-xl flex items-center justify-center">
                                     <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -498,7 +498,7 @@ const AddParcel = () => {
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                             </svg>
                                         </div>
-                                        <textarea id="deliveryInstruction" value={deliveryInstruction} onChange={(e) => setDeliveryInstruction(e.target.value)} placeholder="e.g. Leave at the door, call upon arrival..." rows={2} className="w-full pl-11 pr-4 py-2 rounded-xl border border-gray-200 bg-gray-50/50 text-gray-800 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#03373D]/30 focus:border-[#03373D] transition-all duration-200 resize-none" />
+                                        <textarea id="deliveryInstruction" value={deliveryInstruction} onChange={(e) => setDeliveryInstruction(e.target.value)} placeholder="e.g. Leave at the door, call upon arrival..." rows={2} className="w-full pl-11 pr-4 py-2 rounded-xl border border-gray-200 bg-gray-50/50 text-gray-800 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#03373D]/30 focus:border-[#03373D] transition-colors duration-150 resize-none" />
                                     </div>
                                 </div>
                             </div>
@@ -506,7 +506,7 @@ const AddParcel = () => {
                     </div>
 
                     {/* ========== PICKUP TIME CARD ========== */}
-                    <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-5 mb-4">
+                    <div className="bg-white rounded-2xl shadow-xs border border-gray-200 p-5 mb-4">
                         <div className="flex items-center gap-3 mb-4">
                             <div className="w-9 h-9 bg-amber-500 rounded-xl flex items-center justify-center">
                                 <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -573,10 +573,10 @@ const AddParcel = () => {
                     <button
                         type="submit"
                         id="confirmBookingBtn"
-                        className="w-full py-3 bg-[#03373D] text-white font-bold text-base rounded-2xl hover:bg-[#025a63] shadow-lg shadow-[#03373D]/20 hover:shadow-[#03373D]/30 transition-all duration-300 transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer flex items-center justify-center gap-3"
+                        className="w-full py-3 bg-[#03373D] text-white font-semibold text-base rounded-xl hover:bg-[#025a63] transition-colors duration-150 active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2.5"
                     >
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                         Confirm Booking
                     </button>
@@ -587,40 +587,40 @@ const AddParcel = () => {
             {showModal && costBreakdown && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
                     {/* Backdrop */}
-                    <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => !confirmed && setShowModal(false)}></div>
+                    <div className="absolute inset-0 bg-black/50" onClick={() => !confirmed && setShowModal(false)}></div>
 
                     {/* Modal */}
-                    <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto animate-[modalSlideUp_0.3s_ease-out]">
+                    <div className="relative bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-lg max-h-[90vh] overflow-y-auto">
                         {/* Confirmed Success State */}
                         {confirmed ? (
                             <div className="p-10 text-center">
-                                <div className="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-6 animate-[scaleIn_0.4s_ease-out]">
-                                    <svg className="w-10 h-10 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                                <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-5">
+                                    <svg className="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                                     </svg>
                                 </div>
-                                <h3 className="text-2xl font-extrabold text-gray-900 mb-2">Booking Confirmed!</h3>
-                                <p className="text-gray-500">Your parcel has been booked successfully. We'll notify you with tracking details shortly.</p>
+                                <h3 className="text-2xl font-semibold text-gray-900 mb-2">Booking Confirmed</h3>
+                                <p className="text-gray-500">Your parcel has been booked. We'll notify you with tracking details shortly.</p>
                             </div>
                         ) : (
                             <>
                                 {/* Modal Header */}
-                                <div className="bg-linear-to-br from-[#03373D] to-[#025a63] rounded-t-3xl p-6 text-white">
+                                <div className="bg-[#03373D] rounded-t-2xl p-6 text-white">
                                     <div className="flex items-center justify-between mb-4">
-                                        <h3 className="text-xl font-extrabold">Booking Summary</h3>
-                                        <button onClick={() => setShowModal(false)} className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center hover:bg-white/30 transition cursor-pointer">
+                                        <h3 className="text-xl font-semibold">Booking Summary</h3>
+                                        <button onClick={() => setShowModal(false)} className="w-8 h-8 bg-white/15 rounded-full flex items-center justify-center hover:bg-white/25 transition-colors duration-150 cursor-pointer">
                                             <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                                             </svg>
                                         </button>
                                     </div>
                                     <div className="text-center py-3">
-                                        <p className="text-white/70 text-sm mb-1">Estimated Total Cost</p>
-                                        <p className="text-5xl font-extrabold">৳{costBreakdown.total}</p>
+                                        <p className="text-white/75 text-sm mb-1">Estimated Total Cost</p>
+                                        <p className="text-4xl font-semibold tabular-nums">৳{costBreakdown.total}</p>
                                     </div>
                                     <div className="flex justify-center mt-2">
-                                        <span className="text-xs bg-white/20 px-3 py-1 rounded-full font-medium">
-                                            {costBreakdown.isSameCity ? '🏙️ Same City Delivery' : '🚚 Inter-City Delivery'}
+                                        <span className="text-xs bg-white/15 px-3 py-1 rounded-full font-medium">
+                                            {costBreakdown.isSameCity ? 'Same City Delivery' : 'Inter-City Delivery'}
                                         </span>
                                     </div>
                                 </div>
@@ -649,8 +649,8 @@ const AddParcel = () => {
                                                 <span className="font-semibold text-gray-800">×{costBreakdown.distanceMultiplier}</span>
                                             </div>
                                             <div className="border-t border-gray-200 pt-2.5 flex justify-between text-sm">
-                                                <span className="font-bold text-gray-900">Total</span>
-                                                <span className="font-extrabold text-[#03373D] text-lg">৳{costBreakdown.total}</span>
+                                                <span className="font-semibold text-gray-900">Total</span>
+                                                <span className="font-semibold text-[#03373D] text-lg tabular-nums">৳{costBreakdown.total}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -710,14 +710,14 @@ const AddParcel = () => {
                                     {/* Sender / Receiver Summary */}
                                     <div className="grid grid-cols-2 gap-4">
                                         <div className="bg-emerald-50 rounded-xl p-3">
-                                            <p className="text-xs font-bold text-emerald-700 mb-1.5">SENDER</p>
+                                            <p className="text-xs font-medium text-emerald-700 mb-1">Sender</p>
                                             <p className="text-sm font-semibold text-gray-900">{costBreakdown.senderName}</p>
-                                            <p className="text-xs text-gray-500 mt-0.5">{costBreakdown.senderPhone}</p>
+                                            <p className="text-xs text-gray-500 mt-0.5 tabular-nums">{costBreakdown.senderPhone}</p>
                                         </div>
                                         <div className="bg-blue-50 rounded-xl p-3">
-                                            <p className="text-xs font-bold text-blue-700 mb-1.5">RECEIVER</p>
+                                            <p className="text-xs font-medium text-blue-700 mb-1">Receiver</p>
                                             <p className="text-sm font-semibold text-gray-900">{costBreakdown.receiverName}</p>
-                                            <p className="text-xs text-gray-500 mt-0.5">{costBreakdown.receiverPhone}</p>
+                                            <p className="text-xs text-gray-500 mt-0.5 tabular-nums">{costBreakdown.receiverPhone}</p>
                                         </div>
                                     </div>
 
@@ -726,7 +726,7 @@ const AddParcel = () => {
                                         onClick={handleConfirm}
                                         disabled={isSubmitting}
                                         id="finalConfirmBtn"
-                                        className={`w-full py-4 text-white font-bold text-base rounded-2xl shadow-lg shadow-[#03373D]/20 transition-all duration-300 flex items-center justify-center gap-2 ${isSubmitting ? 'bg-[#03373D]/60 cursor-not-allowed' : 'bg-[#03373D] hover:bg-[#025a63] hover:shadow-[#03373D]/30 transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer'}`}
+                                        className={`w-full py-3.5 text-white font-semibold text-base rounded-xl transition-colors duration-150 flex items-center justify-center gap-2 ${isSubmitting ? 'bg-[#03373D]/60 cursor-not-allowed' : 'bg-[#03373D] hover:bg-[#025a63] active:scale-[0.99] cursor-pointer'}`}
                                     >
                                         {isSubmitting ? (
                                             <>
@@ -752,17 +752,6 @@ const AddParcel = () => {
                 </div>
             )}
 
-            {/* Modal animations */}
-            <style>{`
-                @keyframes modalSlideUp {
-                    from { opacity: 0; transform: translateY(40px) scale(0.95); }
-                    to { opacity: 1; transform: translateY(0) scale(1); }
-                }
-                @keyframes scaleIn {
-                    from { transform: scale(0); }
-                    to { transform: scale(1); }
-                }
-            `}</style>
         </div>
     );
 };

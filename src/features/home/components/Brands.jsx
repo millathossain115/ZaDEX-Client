@@ -1,39 +1,28 @@
-import Marquee from 'react-fast-marquee';
-import useScrollAnimation from '@/shared/hooks/useScrollAnimation';
-
 const Brands = () => {
-    const [brandsRef, brandsVisible] = useScrollAnimation();
-    // load all images from the brands folder dynamically
     const images = Object.values(
         import.meta.glob('/src/assets/brands/*.{png,jpg,jpeg,svg}', { eager: true })
     ).map((mod) => mod.default);
 
-    // debugging - ensure we actually found something
-    console.log('Brands.images:', images);
-
-    if (images.length === 0) {
-        return (
-            <div className="brands-section">
-                <h2 className="brands-header">brands we have worked with</h2>
-                <p>No brand logos found. Add files to <code>src/assets/brands</code> to see the marquee.</p>
-            </div>
-        );
-    }
+    if (images.length === 0) return null;
 
     return (
-        <div ref={brandsRef} className={`scroll-fade-up ${brandsVisible ? 'visible' : ''} max-w-9/10 mx-auto p-4 text-center`}>
-            <h2 className="text-3xl font-extrabold mb-10 mt-10 capitalize">brands we have worked with</h2>
-            <Marquee speed={60} gradient={false} pauseOnHover direction="left">
-                {images.map((src, idx) => (
-                    <img
-                        key={idx}
-                        src={src}
-                        alt={`brand-${idx}`}
-                        className="h-12 mx-[80px] object-contain"
-                    />
-                ))}
-            </Marquee>
-        </div>
+        <section className="bg-white border-b border-gray-200 py-8">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <p className="text-xs font-medium text-gray-500 text-center mb-6">
+                    Trusted by retail and commerce teams across Bangladesh
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-8 sm:gap-12">
+                    {images.map((src, idx) => (
+                        <img
+                            key={idx}
+                            src={src}
+                            alt={`Partner brand ${idx + 1}`}
+                            className="h-7 sm:h-8 w-auto object-contain opacity-90 hover:opacity-100 transition-opacity duration-150"
+                        />
+                    ))}
+                </div>
+            </div>
+        </section>
     );
 };
 

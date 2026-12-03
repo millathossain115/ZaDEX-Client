@@ -1,28 +1,56 @@
-import useScrollAnimation from '@/shared/hooks/useScrollAnimation';
-import merchantImg from '@/assets/merchant/Merchant.png';
+import { Link } from 'react-router-dom';
 
 const BecomeMerchant = () => {
-    const [sectionRef, sectionVisible] = useScrollAnimation();
-
     return (
-        <section className="max-w-9/10 mx-auto bg-[#03373D] rounded-3xl">
-            <div ref={sectionRef} className={`scroll-fade-down ${sectionVisible ? 'visible' : ''} mx-auto px-4 py-8 lg:py-12`}>
-                <div className="flex flex-col-reverse lg:flex-row items-center gap-8 lg:gap-12 mx-2 sm:mx-8 lg:mx-12">
-                    {/* Left: title, description, buttons */}
-                    <div className="flex-1 text-white text-center lg:text-left">
-                        <h2 className="text-2xl md:text-3xl font-bold mb-4">Merchant and Customer Satisfaction is Our First Priority</h2>
-                        <p className="mb-6 text-sm md:text-base text-gray-200">
-                            We offer the lowest delivery charge with the highest value along with 100% safety of your product. Pathao courier delivers your parcels in every corner of Bangladesh right on time.
-                        </p>
-                        <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
-                            <button className="w-full sm:w-auto bg-white text-[#03373D] px-6 py-2 rounded-full font-semibold cursor-pointer transition-all duration-300 hover:bg-gray-200 hover:shadow-lg hover:scale-105">Become a Merchant</button>
-                            <button className="w-full sm:w-auto border border-white text-white px-6 py-2 rounded-full cursor-pointer transition-all duration-300 hover:bg-white hover:text-[#03373D] hover:shadow-lg hover:scale-105">Earn with ZaDex Courier</button>
+        <section className="bg-white py-16 lg:py-20 border-b border-gray-200">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Merchants & Senders */}
+                    <div className="bg-[#03373D] text-white rounded-2xl p-8 lg:p-10 flex flex-col justify-between">
+                        <div>
+                            <p className="text-xs font-medium text-emerald-300 mb-2">For businesses &amp; senders</p>
+                            <h2 className="text-2xl lg:text-3xl font-semibold mb-3">
+                                Ship daily orders without logistics overhead
+                            </h2>
+                            <p className="text-sm text-white/75 leading-relaxed mb-8 max-w-md">
+                                Book single parcels or manage merchant dispatches from your dashboard with live status tracking and payment history.
+                            </p>
+                        </div>
+                        <div>
+                            <Link
+                                to="/add-parcel"
+                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-[#03373D] text-sm font-semibold hover:bg-gray-100 transition-colors duration-150"
+                            >
+                                Book a parcel
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                                </svg>
+                            </Link>
                         </div>
                     </div>
 
-                    {/* Right: image */}
-                    <div className="shrink-0 w-full lg:w-auto flex justify-center">
-                        <img src={merchantImg} alt="Become a merchant" className="w-full max-w-sm md:max-w-md lg:w-100 lg:h-100 object-cover rounded-md" />
+                    {/* Riders */}
+                    <div className="bg-[#F6F7F7] border border-gray-200 rounded-2xl p-8 lg:p-10 flex flex-col justify-between">
+                        <div>
+                            <p className="text-xs font-medium text-[#0d9051] mb-2">For delivery riders</p>
+                            <h2 className="text-2xl lg:text-3xl font-semibold text-gray-900 mb-3">
+                                Deliver in your district on your own schedule
+                            </h2>
+                            <p className="text-sm text-gray-600 leading-relaxed mb-8 max-w-md">
+                                Apply with your NID and bike details, accept parcel pickups in your area, and track completed earnings in real time.
+                            </p>
+                        </div>
+                        <div>
+                            <Link
+                                to="/rider"
+                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#03373D] text-white text-sm font-semibold hover:bg-[#025a63] transition-colors duration-150"
+                            >
+                                Apply as a rider
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                                </svg>
+                            </Link>
+                        </div>
                     </div>
                 </div>
             </div>

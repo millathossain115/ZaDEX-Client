@@ -45,18 +45,18 @@ const Login = () => {
             // 1. Firebase sign in
             const result = await signIn(loginEmail, loginPassword);
             const loggedInUser = result.user;
-            console.log('✅ Firebase login successful:', loggedInUser.email);
+            console.log('Firebase login successful:', loggedInUser.email);
 
             // 2. Explicitly set the JWT cookie BEFORE querying any protected route.
             //    (AuthProvider's onAuthStateChanged also does this, but it's async and
             //     may not complete in time — causing a 403 on the next request.)
             await createAuthToken(loggedInUser.email);
-            console.log('🍪 JWT cookie set');
+            console.log('JWT cookie set');
 
             // 3. Now fetch the user's role from our backend to decide where to redirect.
             const roleRes = await axiosSecure.get(`/users/role?email=${loggedInUser.email}`);
             const { role } = roleRes.data;
-            console.log(`👤 User role: ${role}`);
+            console.log(`User role: ${role}`);
 
             // 3. Show success popup
             setShowSuccess(true);
@@ -64,18 +64,18 @@ const Login = () => {
             // 4. Role-based redirect after 2 seconds
             setTimeout(() => {
                 if (role === 'admin') {
-                    console.log('🔑 Admin detected — redirecting to admin dashboard');
+                    console.log('Admin detected — redirecting to admin dashboard');
                     navigate('/dashboard', { replace: true });
                 } else if (role === 'rider') {
-                    console.log('🏍️ Rider detected — redirecting to rider dashboard');
+                    console.log('Rider detected — redirecting to rider dashboard');
                     navigate('/dashboard', { replace: true });
                 } else {
-                    console.log('🙋 Regular user — redirecting to dashboard');
+                    console.log('Regular user — redirecting to dashboard');
                     navigate(from === '/dashboard' ? '/dashboard' : from, { replace: true });
                 }
             }, 2000);
         } catch (err) {
-            console.error('❌ Login failed:', err);
+            console.error('Login failed:', err);
             let msg = err.response?.data?.message || err.message || 'Login failed. Please check your credentials.';
             if (msg.includes('invalid-credential') || msg.includes('wrong-password') || msg.includes('user-not-found')) {
                 msg = 'Invalid email or password. Please try again.';
@@ -100,21 +100,23 @@ const Login = () => {
         await loginWithCredentials(selectedAccount.email, selectedAccount.password);
     };
 
+    const inputClass = "w-full pl-11 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-gray-800 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#03373D]/30 focus:border-[#03373D] transition-colors duration-150";
+
     return (
         <>
         {/* Success Popup Overlay */}
         {showSuccess && (
             <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
-                <div className="bg-white rounded-3xl p-10 shadow-2xl flex flex-col items-center gap-4 animate-[fadeInUp_0.4s_ease-out] max-w-sm mx-4">
-                    <div className="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center">
-                        <svg className="w-10 h-10 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                <div className="bg-white rounded-2xl p-8 md:p-10 shadow-xl border border-gray-200 flex flex-col items-center gap-4 max-w-sm mx-4">
+                    <div className="w-16 h-16 bg-emerald-50 rounded-full flex items-center justify-center">
+                        <svg className="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                         </svg>
                     </div>
-                    <h2 className="text-2xl font-extrabold text-gray-900">Welcome back! 👋</h2>
-                    <p className="text-gray-500 text-sm text-center">Login successful. Redirecting you...</p>
+                    <h2 className="text-xl font-semibold text-gray-900">Signed in</h2>
+                    <p className="text-gray-500 text-sm text-center">Redirecting to your dashboard...</p>
                     <div className="w-full bg-gray-200 rounded-full h-1.5 mt-2 overflow-hidden">
-                        <div className="bg-emerald-500 h-full rounded-full animate-[progressBar_2s_linear]" style={{ width: '100%' }}></div>
+                        <div className="bg-emerald-600 h-full rounded-full animate-[progressBar_2s_linear]" style={{ width: '100%' }}></div>
                     </div>
                 </div>
             </div>
@@ -123,32 +125,32 @@ const Login = () => {
         <div className="w-full max-w-md mx-auto">
             {/* Header */}
             <div className="mb-8">
-                <h1 className="text-3xl font-extrabold text-gray-900 mb-2">
-                    Welcome Back 👋
+                <h1 className="text-3xl font-semibold text-gray-900 mb-2">
+                    Sign in to ZaDex
                 </h1>
                 <p className="text-gray-500 text-sm">
-                    Sign in to your account to continue
+                    Enter your credentials to access your account
                 </p>
             </div>
 
-            <div className="mb-6 rounded-2xl border border-orange-100 bg-orange-50/60 p-4">
-                <p className="text-sm font-semibold text-gray-800 mb-3">
-                    Demo login
+            <div className="mb-6 rounded-xl border border-gray-200 bg-gray-50 p-4">
+                <p className="text-xs font-medium text-gray-500 mb-3">
+                    Quick demo access
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     {Object.entries(DEMO_ACCOUNTS).map(([accountType, account]) => (
                         <button
                             key={accountType}
                             type="button"
                             onClick={() => handleDemoLogin(accountType)}
                             disabled={isSubmitting}
-                            className="rounded-xl border border-orange-200 bg-white px-4 py-3 text-left transition-all duration-200 hover:border-orange-400 hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="rounded-lg border border-gray-200 bg-white px-3.5 py-2.5 text-left transition-colors duration-150 hover:border-[#03373D] hover:bg-white disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
                         >
-                            <span className="block text-sm font-bold text-gray-900">
+                            <span className="block text-sm font-semibold text-gray-900">
                                 {account.label}
                             </span>
-                            <span className="block text-xs text-gray-500 mt-1">
-                                Login with demo credentials
+                            <span className="block text-xs text-gray-500 mt-0.5">
+                                Demo login
                             </span>
                         </button>
                     ))}
@@ -176,7 +178,7 @@ const Login = () => {
                 <div>
                     <label
                         htmlFor="email"
-                        className="block text-sm font-semibold text-gray-700 mb-1.5"
+                        className="block text-sm font-medium text-gray-700 mb-1.5"
                     >
                         Email Address
                     </label>
@@ -202,7 +204,7 @@ const Login = () => {
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             placeholder="you@example.com"
-                            className="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-gray-800 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500 transition-all duration-200"
+                            className={`${inputClass} pr-4`}
                             required
                         />
                     </div>
@@ -212,7 +214,7 @@ const Login = () => {
                 <div>
                     <label
                         htmlFor="password"
-                        className="block text-sm font-semibold text-gray-700 mb-1.5"
+                        className="block text-sm font-medium text-gray-700 mb-1.5"
                     >
                         Password
                     </label>
@@ -238,7 +240,7 @@ const Login = () => {
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             placeholder="Enter your password"
-                            className="w-full pl-11 pr-12 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-gray-800 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500 transition-all duration-200"
+                            className={`${inputClass} pr-12`}
                             required
                         />
                         <button
@@ -264,9 +266,9 @@ const Login = () => {
                 <div className="flex justify-end">
                     <Link
                         to="/forgot-password"
-                        className="text-sm font-semibold text-orange-500 hover:text-orange-600 transition-colors"
+                        className="text-sm font-medium text-[#03373D] hover:text-[#025a63] transition-colors"
                     >
-                        Forgot Password?
+                        Forgot password?
                     </Link>
                 </div>
 
@@ -274,10 +276,10 @@ const Login = () => {
                 <button
                     type="submit"
                     disabled={isSubmitting}
-                    className={`w-full py-3.5 text-white font-bold rounded-xl shadow-lg transition-all duration-300 cursor-pointer text-sm flex items-center justify-center gap-2 ${
+                    className={`w-full py-3 text-white font-semibold rounded-xl transition-colors duration-150 cursor-pointer text-sm flex items-center justify-center gap-2 ${
                         isSubmitting
-                            ? 'bg-orange-400 cursor-not-allowed shadow-none'
-                            : 'bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 shadow-orange-500/25 hover:shadow-orange-500/40 transform hover:-translate-y-0.5 active:translate-y-0'
+                            ? 'bg-[#03373D]/60 cursor-not-allowed'
+                            : 'bg-[#03373D] hover:bg-[#025a63] active:scale-[0.99]'
                     }`}
                 >
                     {isSubmitting ? (
@@ -289,7 +291,7 @@ const Login = () => {
                             Signing in...
                         </>
                     ) : (
-                        'Login'
+                        'Sign in'
                     )}
                 </button>
 
@@ -311,12 +313,12 @@ const Login = () => {
 
             {/* Sign Up Link */}
             <p className="text-center text-sm text-gray-500 mt-8">
-                Don't have an account?{' '}
+                Don&apos;t have an account?{' '}
                 <Link
                     to="/register"
-                    className="font-bold text-orange-500 hover:text-orange-600 transition-colors"
+                    className="font-semibold text-[#03373D] hover:text-[#025a63] transition-colors"
                 >
-                    Sign Up
+                    Sign up
                 </Link>
             </p>
         </div>

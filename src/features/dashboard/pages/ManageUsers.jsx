@@ -234,7 +234,7 @@ const ManageUsers = () => {
             {/* Page Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">Manage Users</h1>
+                    <h1 className="text-2xl md:text-3xl font-semibold text-gray-900 tracking-tight">Manage Users</h1>
                     <p className="text-sm text-gray-500 mt-1 font-medium italic">Edit, disable, or change roles for registered users</p>
                 </div>
                 <div className="text-sm text-gray-400 font-medium">
@@ -250,14 +250,14 @@ const ManageUsers = () => {
                             <button
                                 key={tab.key}
                                 onClick={() => setActiveTab(tab.key)}
-                                className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all cursor-pointer flex items-center gap-2 ${
+                                className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors duration-150 cursor-pointer flex items-center gap-2 ${
                                     activeTab === tab.key
                                         ? `${tab.color} text-white shadow-lg`
                                         : 'bg-gray-50 text-gray-500 border border-gray-100 hover:bg-gray-100'
                                 }`}
                             >
                                 {tab.label}
-                                <span className={`text-[10px] px-1.5 py-0.5 rounded-md font-black ${
+                                <span className={`text-xs px-1.5 py-0.5 rounded-md font-semibold tabular-nums ${
                                     activeTab === tab.key ? 'bg-white/20' : 'bg-white'
                                 }`}>{tab.count}</span>
                             </button>
@@ -280,7 +280,7 @@ const ManageUsers = () => {
             {/* Table — Laptop / Desktop */}
             <div className="hidden xl:block bg-white rounded-3xl border border-gray-200 shadow-sm overflow-x-auto">
                 {/* Table Header */}
-                <div className="sticky top-0 z-10 grid grid-cols-[2.2fr_0.9fr_0.85fr_0.9fr_0.65fr_0.65fr_0.7fr_0.75fr_0.55fr] gap-2 px-5 py-4 bg-gray-50 border-b border-gray-200 text-[10px] font-black text-gray-400 uppercase tracking-widest items-center min-w-[1000px]">
+                <div className="sticky top-0 z-10 grid grid-cols-[2.2fr_0.9fr_0.85fr_0.9fr_0.65fr_0.65fr_0.7fr_0.75fr_0.55fr] gap-2 px-5 py-3.5 bg-gray-50 border-b border-gray-200 text-xs font-medium text-gray-500 items-center min-w-[1000px]">
                     <div>User</div>
                     <div>Phone</div>
                     <div>Joined</div>
@@ -294,7 +294,7 @@ const ManageUsers = () => {
 
                 {filteredUsers.length === 0 ? (
                     <div className="p-16 text-center min-w-[1000px]">
-                        <p className="text-gray-400 text-sm font-bold uppercase tracking-widest">No users match your filters</p>
+                        <p className="text-gray-500 text-sm font-medium">No users match your filters</p>
                     </div>
                 ) : (
                     <div className="divide-y divide-gray-200 pb-32">
@@ -320,7 +320,7 @@ const ManageUsers = () => {
                                         <div className="min-w-0">
                                             <div className="flex items-center gap-1.5">
                                                 <p className="text-sm font-bold text-gray-900 truncate">{user.name}</p>
-                                                {self && <span className="text-[8px] font-black bg-[#03373D] text-white px-1.5 py-0.5 rounded-md uppercase tracking-wider shrink-0">You</span>}
+                                                {self && <span className="text-[10px] font-medium bg-[#03373D] text-white px-1.5 py-0.5 rounded-md shrink-0">You</span>}
                                             </div>
                                             <p className="text-xs text-gray-400 truncate">{user.email}</p>
                                         </div>
@@ -339,7 +339,7 @@ const ManageUsers = () => {
                                     {/* District */}
                                     <div>
                                         {isAdmin ? (
-                                            <span className="text-[10px] font-black text-purple-600 bg-purple-50 px-2.5 py-1 rounded-md uppercase tracking-tighter">System</span>
+                                            <span className="text-xs font-medium text-gray-600 bg-gray-100 px-2.5 py-1 rounded-md">System</span>
                                         ) : district ? (
                                             <span className="text-[10px] font-bold text-gray-600 bg-gray-50 px-2 py-1 rounded-md">{district}</span>
                                         ) : (
@@ -351,17 +351,17 @@ const ManageUsers = () => {
                                     <div>
                                         {!isAdmin ? (
                                             <div className="flex flex-col">
-                                                <p className="text-sm font-black text-gray-900 leading-none">{stats.total}</p>
-                                                <p className="text-[9px] text-emerald-600 font-bold uppercase mt-0.5">{stats.delivered} done</p>
+                                                <p className="text-sm font-semibold text-gray-900 leading-none tabular-nums">{stats.total}</p>
+                                                <p className="text-xs text-emerald-600 font-medium mt-0.5 tabular-nums">{stats.delivered} done</p>
                                             </div>
                                         ) : (
-                                            <span className="text-[10px] font-black text-gray-300 uppercase tracking-widest">N/A</span>
+                                            <span className="text-xs font-medium text-gray-400">N/A</span>
                                         )}
                                     </div>
 
                                     {/* Role Badge */}
                                     <div>
-                                        <span className={`inline-flex items-center px-2 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest ${
+                                        <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium capitalize ${
                                             user.role === 'admin'  ? 'bg-purple-100 text-purple-700' :
                                             user.role === 'rider'  ? 'bg-emerald-100 text-emerald-700' :
                                                                       'bg-gray-100 text-gray-600'
@@ -388,7 +388,7 @@ const ManageUsers = () => {
 
                                     {/* Status */}
                                     <div>
-                                        <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest ${
+                                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium capitalize ${
                                             user.disabled ? 'bg-red-100 text-red-600' : 'bg-emerald-50 text-emerald-700'
                                         }`}>
                                             <span className={`w-1.5 h-1.5 rounded-full ${user.disabled ? 'bg-red-400' : 'bg-emerald-400'}`}></span>
@@ -469,7 +469,7 @@ const ManageUsers = () => {
             <div className="xl:hidden bg-white rounded-3xl border border-gray-200 shadow-sm overflow-hidden">
                 {filteredUsers.length === 0 ? (
                     <div className="p-16 text-center">
-                        <p className="text-gray-400 text-sm font-bold uppercase tracking-widest">No users match your filters</p>
+                        <p className="text-gray-500 text-sm font-medium">No users match your filters</p>
                     </div>
                 ) : (
                     <div className="divide-y divide-gray-200">
@@ -493,7 +493,7 @@ const ManageUsers = () => {
                                         <div className="flex-1 min-w-0">
                                             <div className="flex items-center gap-1.5 flex-wrap">
                                                 <p className="text-sm font-bold text-gray-900 truncate">{user.name}</p>
-                                                {self && <span className="text-[8px] font-black bg-[#03373D] text-white px-1.5 py-0.5 rounded-md uppercase tracking-wider shrink-0">You</span>}
+                                                {self && <span className="text-[10px] font-medium bg-[#03373D] text-white px-1.5 py-0.5 rounded-md shrink-0">You</span>}
                                             </div>
                                             <p className="text-xs text-gray-400 truncate">{user.email}</p>
                                         </div>
@@ -592,7 +592,7 @@ const ManageUsers = () => {
                         </div>
                         <div className="p-6 sm:p-8 space-y-4 overflow-y-auto">
                             <div>
-                                <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1 ml-1">Name</label>
+                                <label className="block text-xs font-medium text-gray-600 mb-1">Name</label>
                                 <input
                                     type="text"
                                     value={editForm.name}
@@ -601,7 +601,7 @@ const ManageUsers = () => {
                                 />
                             </div>
                             <div>
-                                <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1 ml-1">Email</label>
+                                <label className="block text-xs font-medium text-gray-600 mb-1">Email</label>
                                 <input
                                     type="email"
                                     value={editForm.email}
@@ -610,7 +610,7 @@ const ManageUsers = () => {
                                 />
                             </div>
                             <div>
-                                <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1 ml-1">Role</label>
+                                <label className="block text-xs font-medium text-gray-600 mb-1">Role</label>
                                 <select
                                     value={editForm.role}
                                     onChange={e => setEditForm(f => ({ ...f, role: e.target.value }))}
@@ -626,14 +626,14 @@ const ManageUsers = () => {
                             <button
                                 onClick={() => setEditModal({ show: false, user: null })}
                                 disabled={isProcessing}
-                                className="px-6 py-2.5 text-xs font-black uppercase tracking-widest text-gray-400 hover:bg-gray-100 rounded-xl transition cursor-pointer"
+                                className="px-5 py-2.5 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-xl transition-colors duration-150 cursor-pointer"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleSaveEdit}
                                 disabled={isProcessing}
-                                className="px-8 py-2.5 text-xs font-black uppercase tracking-widest text-white bg-[#03373D] hover:bg-[#025a63] rounded-xl shadow-lg transition flex items-center gap-2 cursor-pointer"
+                                className="px-6 py-2.5 text-xs font-semibold text-white bg-[#03373D] hover:bg-[#025a63] rounded-xl transition-colors duration-150 flex items-center gap-2 cursor-pointer"
                             >
                                 {isProcessing && <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>}
                                 {isProcessing ? 'Saving...' : 'Save Changes'}

@@ -40,28 +40,28 @@ const Navbar = () => {
 
     // Shared style function for NavLink active state
     const navLinkClass = ({ isActive }) =>
-        `px-3 py-1.5 rounded-full font-medium text-sm whitespace-nowrap transition-all duration-300 ${
+        `px-3 py-1.5 rounded-lg font-medium text-sm whitespace-nowrap transition-colors duration-150 ${
             isActive
-                ? 'bg-[#03373D] text-white shadow-lg shadow-[#03373D]/20'
-                : 'bg-white text-gray-600 hover:bg-gray-100 hover:text-[#03373D] border border-gray-200'
+                ? 'bg-[#03373D]/10 text-[#03373D]'
+                : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
         }`;
 
     const mobileNavLinkClass = ({ isActive }) =>
-        `block px-4 py-2.5 rounded-full font-medium text-sm transition-all duration-200 ${
+        `block px-3 py-2 rounded-lg font-medium text-sm transition-colors duration-150 ${
             isActive
-                ? 'bg-[#03373D] text-white shadow-lg shadow-[#03373D]/20'
-                : 'bg-white text-gray-600 hover:bg-gray-100 hover:text-[#03373D] border border-gray-200'
+                ? 'bg-[#03373D]/10 text-[#03373D]'
+                : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
         }`;
 
     return (
-        <nav className={`sticky top-0 z-50 bg-white shadow-lg drop-shadow-md transition-transform duration-300 ${isVisible ? 'translate-y-0' : '-translate-y-full'}`}>
+        <nav className={`sticky top-0 z-50 bg-white border-b border-gray-200 transition-transform duration-200 ${isVisible ? 'translate-y-0' : '-translate-y-full'}`}>
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex justify-between items-center h-16">
                     {/* Logo */}
                     <div className="shrink-0">
                         <Link to="/" className="flex items-center gap-2">
                             <img src={logo} alt="Zadex" className="h-7" />
-                            <span className="text-2xl font-black tracking-tight italic"><span className="text-gray-800">Za</span><span className="text-transparent bg-clip-text bg-gradient-to-r from-[#0d9051] to-emerald-400">DEX</span></span>
+                            <span className="text-xl font-semibold tracking-tight text-gray-900">Za<span className="text-[#0d9051]">DEX</span></span>
                         </Link>
                     </div>
 

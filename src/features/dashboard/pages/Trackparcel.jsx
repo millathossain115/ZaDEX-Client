@@ -154,14 +154,14 @@ const Trackparcel = () => {
     return (
         <div className="max-w-4xl mx-auto py-8">
             <div className="mb-10 text-center">
-                <h1 className="text-4xl font-extrabold text-[#03373D] mb-3">Track Your Shipment</h1>
+                <h1 className="text-3xl font-semibold text-[#03373D] mb-2">Track Your Shipment</h1>
                 <p className="text-gray-500 font-medium max-w-lg mx-auto">
                     Enter your unique Tracking ID to view real-time delivery progress.
                 </p>
             </div>
 
             {/* Search Box */}
-            <div className="bg-white p-6 md:p-8 rounded-3xl shadow-xl border border-gray-100 mb-10 mx-auto max-w-2xl">
+            <div className="bg-white p-6 md:p-8 rounded-2xl shadow-xs border border-gray-200 mb-8 mx-auto max-w-2xl">
                 <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-4">
                     <div className="flex-1 relative">
                         <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -174,13 +174,13 @@ const Trackparcel = () => {
                             value={searchId}
                             onChange={(e) => setSearchId(e.target.value)}
                             placeholder="Enter Tracking ID or paste URL..."
-                            className="w-full pl-12 pr-4 py-4 rounded-xl border border-gray-200 bg-gray-50 uppercase text-gray-900 font-bold placeholder-gray-400 tracking-wider focus:outline-none focus:ring-2 focus:ring-[#03373D]/30 focus:border-[#03373D] focus:bg-white transition-all"
+                            className="w-full pl-12 pr-4 py-3.5 rounded-xl border border-gray-200 bg-gray-50 text-gray-900 font-medium placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#03373D]/30 focus:border-[#03373D] focus:bg-white transition-colors duration-150"
                         />
                     </div>
                     <button
                         type="submit"
                         disabled={loading}
-                        className="px-8 py-4 bg-[#03373D] text-white font-bold rounded-xl shadow-lg hover:bg-[#025a63] shadow-[#03373D]/20 transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75"
+                        className="px-7 py-3.5 bg-[#03373D] text-white font-semibold rounded-xl hover:bg-[#025a63] transition-colors duration-150 active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75"
                     >
                         {loading ? 'Tracking...' : 'Track'}
                     </button>
@@ -207,19 +207,19 @@ const Trackparcel = () => {
 
             {/* Results */}
             {trackingResult && !loading && (
-                <div className="bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden animate-[fadeInUp_0.4s_ease-out]">
+                <div className="bg-white rounded-2xl shadow-xs border border-gray-200 overflow-hidden">
 
                     {/* Header */}
                     <div className="p-6 md:p-8 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                         <div>
-                            <p className="text-gray-400 font-bold uppercase tracking-widest text-[10px] mb-1">Shipment Status</p>
+                            <p className="text-gray-500 font-medium text-xs mb-1">Shipment status</p>
                             <div className="flex items-center gap-3 flex-wrap">
-                                <h2 className={`text-3xl font-extrabold ${isCancelled ? 'text-red-600' : isDelivered ? 'text-emerald-600' : 'text-gray-900'}`}>
+                                <h2 className={`text-2xl md:text-3xl font-semibold ${isCancelled ? 'text-red-600' : isDelivered ? 'text-emerald-600' : 'text-gray-900'}`}>
                                     {isCancelled ? 'CANCELLED' : STEPS[statusIndex]?.label?.toUpperCase() || 'PENDING'}
                                 </h2>
                                 {!isCancelled && !isDelivered && (
-                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-full text-[10px] font-black uppercase tracking-widest">
-                                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-full text-xs font-medium">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                         Live
                                     </span>
                                 )}
@@ -232,7 +232,7 @@ const Trackparcel = () => {
                             )}
                         </div>
                         <div className="text-left sm:text-right shrink-0">
-                            <p className="text-gray-400 text-[10px] font-black uppercase tracking-wider mb-1">Route</p>
+                            <p className="text-gray-500 text-xs font-medium mb-1">Route</p>
                             <p className="text-lg font-bold text-[#03373D]">
                                 {trackingResult.senderDistrict} → {trackingResult.receiverDistrict}
                             </p>
@@ -280,9 +280,9 @@ const Trackparcel = () => {
                                                 active ? 'bg-[#03373D]/5 border border-[#03373D]/20 shadow-sm' :
                                                 done  ? 'bg-emerald-50' : 'bg-white border border-gray-100'
                                             }`}>
-                                                <div className={`w-12 h-12 rounded-full flex items-center justify-center mb-3 shadow-sm transition-all ${
-                                                    done   ? 'bg-emerald-500 text-white shadow-emerald-500/30' :
-                                                    active ? 'bg-[#03373D] text-white shadow-[#03373D]/30 ring-4 ring-[#03373D]/10' :
+                                                <div className={`w-11 h-11 rounded-full flex items-center justify-center mb-3 transition-colors duration-150 ${
+                                                    done   ? 'bg-emerald-600 text-white' :
+                                                    active ? 'bg-[#03373D] text-white' :
                                                              'bg-gray-100 text-gray-300'
                                                 }`}>
                                                     {done ? (
@@ -291,11 +291,11 @@ const Trackparcel = () => {
                                                         </svg>
                                                     ) : step.icon}
                                                 </div>
-                                                <p className={`text-xs font-black uppercase tracking-tight leading-tight mb-1 ${
+                                                <p className={`text-xs font-semibold leading-tight mb-1 ${
                                                     active ? 'text-[#03373D]' : done ? 'text-emerald-700' : 'text-gray-300'
                                                 }`}>{step.label}</p>
                                                 {active && (
-                                                    <span className="text-[8px] font-black uppercase tracking-widest bg-[#03373D] text-white px-1.5 py-0.5 rounded-full mb-1">Now</span>
+                                                    <span className="text-[10px] font-medium bg-[#03373D] text-white px-2 py-0.5 rounded-full mb-1">Now</span>
                                                 )}
                                                 <p className={`text-[9px] font-medium leading-snug ${done || active ? 'text-gray-500' : 'text-gray-200'}`}>
                                                     {dateStr || (done || active ? '—' : 'Pending')}
@@ -308,8 +308,8 @@ const Trackparcel = () => {
                                 {/* Delivered celebration */}
                                 {isDelivered && (
                                     <div className="mt-8 text-center p-6 bg-emerald-50 rounded-2xl border border-emerald-100">
-                                        <div className="text-4xl mb-2">🎉</div>
-                                        <h3 className="text-xl font-extrabold text-emerald-700">Package Delivered!</h3>
+                                        <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-3"><svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg></div>
+                                        <h3 className="text-xl font-semibold text-emerald-700">Package Delivered</h3>
                                         <p className="text-sm text-emerald-600 mt-1">
                                             Delivered on {formatTs(trackingResult.deliveredAt) || 'recently'}.
                                         </p>

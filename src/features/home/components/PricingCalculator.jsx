@@ -2,13 +2,13 @@ import { useState } from 'react';
 
 const parcelTypes = [
     { value: '', label: 'Select parcel type' },
-    { value: 'document', label: '📄 Document' },
-    { value: 'small', label: '📦 Small Parcel (up to 1kg)' },
-    { value: 'medium', label: '📦 Medium Parcel (1-5kg)' },
-    { value: 'large', label: '📦 Large Parcel (5-15kg)' },
-    { value: 'fragile', label: '🔶 Fragile Item' },
-    { value: 'liquid', label: '💧 Liquid Item' },
-    { value: 'electronics', label: '💻 Electronics' },
+    { value: 'document', label: 'Document' },
+    { value: 'small', label: 'Small Parcel (up to 1kg)' },
+    { value: 'medium', label: 'Medium Parcel (1-5kg)' },
+    { value: 'large', label: 'Large Parcel (5-15kg)' },
+    { value: 'fragile', label: 'Fragile Item' },
+    { value: 'liquid', label: 'Liquid Item' },
+    { value: 'electronics', label: 'Electronics' },
 ];
 
 const districts = [
@@ -110,7 +110,7 @@ const PricingCalculator = () => {
             {/* Hero Section */}
             <div className="max-w-9/10 mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-6">
                 <div className="text-center mb-10">
-                    <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-4">
+                    <h1 className="text-3xl md:text-4xl font-semibold text-gray-900 mb-4">
                         Pricing <span className="text-[#03373D]">Calculator</span>
                     </h1>
                     <p className="text-gray-500 max-w-2xl mx-auto text-lg leading-relaxed">
@@ -156,7 +156,7 @@ const PricingCalculator = () => {
                                             id="parcelType"
                                             value={parcelType}
                                             onChange={(e) => setParcelType(e.target.value)}
-                                            className="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#03373D]/30 focus:border-[#03373D] transition-all duration-200 appearance-none cursor-pointer"
+                                            className="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#03373D]/30 focus:border-[#03373D] transition-colors duration-150 appearance-none cursor-pointer"
                                         >
                                             {parcelTypes.map((type) => (
                                                 <option key={type.value} value={type.value}>{type.label}</option>
@@ -188,7 +188,7 @@ const PricingCalculator = () => {
                                                 id="pickup"
                                                 value={pickup}
                                                 onChange={(e) => setPickup(e.target.value)}
-                                                className="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#03373D]/30 focus:border-[#03373D] transition-all duration-200 appearance-none cursor-pointer"
+                                                className="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#03373D]/30 focus:border-[#03373D] transition-colors duration-150 appearance-none cursor-pointer"
                                             >
                                                 <option value="">Select pickup district</option>
                                                 {districts.map((d) => (
@@ -219,7 +219,7 @@ const PricingCalculator = () => {
                                                 id="destination"
                                                 value={destination}
                                                 onChange={(e) => setDestination(e.target.value)}
-                                                className="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#03373D]/30 focus:border-[#03373D] transition-all duration-200 appearance-none cursor-pointer"
+                                                className="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-[#03373D]/30 focus:border-[#03373D] transition-colors duration-150 appearance-none cursor-pointer"
                                             >
                                                 <option value="">Select delivery district</option>
                                                 {districts.map((d) => (
@@ -255,7 +255,7 @@ const PricingCalculator = () => {
                                             value={weight}
                                             onChange={(e) => setWeight(e.target.value)}
                                             placeholder="Enter weight in kg (e.g. 2.5)"
-                                            className="w-full pl-11 pr-16 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-gray-800 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#03373D]/30 focus:border-[#03373D] transition-all duration-200"
+                                            className="w-full pl-11 pr-16 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-gray-800 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#03373D]/30 focus:border-[#03373D] transition-colors duration-150"
                                         />
                                         <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
                                             <span className="text-sm font-semibold text-gray-400">KG</span>
@@ -278,13 +278,13 @@ const PricingCalculator = () => {
                                     <button
                                         type="button"
                                         onClick={handleReset}
-                                        className="flex-1 py-3.5 border-2 border-gray-200 text-gray-600 font-semibold rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-all duration-200 cursor-pointer text-sm"
+                                        className="flex-1 py-3 border border-gray-200 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-colors duration-150 cursor-pointer text-sm"
                                     >
                                         Reset
                                     </button>
                                     <button
                                         type="submit"
-                                        className="flex-1 py-3.5 bg-[#03373D] text-white font-bold rounded-xl hover:bg-[#025a63] shadow-lg shadow-[#03373D]/20 hover:shadow-[#03373D]/30 transition-all duration-300 transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer text-sm"
+                                        className="flex-1 py-3 bg-[#03373D] text-white font-semibold rounded-xl hover:bg-[#025a63] transition-colors duration-150 active:scale-[0.99] cursor-pointer text-sm"
                                     >
                                         Calculate Cost
                                     </button>
@@ -293,7 +293,7 @@ const PricingCalculator = () => {
 
                             {/* Result Card */}
                             {result && (
-                                <div className="mt-8 bg-gradient-to-br from-[#03373D] to-[#025a63] rounded-2xl p-6 text-white">
+                                <div className="mt-8 bg-[#03373D] rounded-2xl p-6 text-white">
                                     <div className="flex items-center justify-between mb-4">
                                         <h3 className="text-lg font-bold">Estimated Delivery Cost</h3>
                                         <span className="text-xs bg-white/20 px-3 py-1 rounded-full font-medium">
@@ -302,7 +302,7 @@ const PricingCalculator = () => {
                                     </div>
 
                                     <div className="text-center py-4">
-                                        <p className="text-5xl font-extrabold mb-1">৳{result.cost}</p>
+                                        <p className="text-4xl font-semibold tabular-nums mb-1">৳{result.cost}</p>
                                         <p className="text-white/70 text-sm">Estimated delivery charge</p>
                                     </div>
 
@@ -428,31 +428,31 @@ const PricingCalculator = () => {
                                         </thead>
                                         <tbody>
                                             <tr className="border-b border-gray-100">
-                                                <td className="px-3 py-2 text-gray-700">📄 Document</td>
+                                                <td className="px-3 py-2 text-gray-700">Document</td>
                                                 <td className="px-3 py-2 text-right font-semibold text-gray-800">৳50</td>
                                             </tr>
                                             <tr className="border-b border-gray-100 bg-gray-50">
-                                                <td className="px-3 py-2 text-gray-700">📦 Small (≤1kg)</td>
+                                                <td className="px-3 py-2 text-gray-700">Small (≤1kg)</td>
                                                 <td className="px-3 py-2 text-right font-semibold text-gray-800">৳80</td>
                                             </tr>
                                             <tr className="border-b border-gray-100">
-                                                <td className="px-3 py-2 text-gray-700">📦 Medium (1-5kg)</td>
+                                                <td className="px-3 py-2 text-gray-700">Medium (1-5kg)</td>
                                                 <td className="px-3 py-2 text-right font-semibold text-gray-800">৳120</td>
                                             </tr>
                                             <tr className="border-b border-gray-100 bg-gray-50">
-                                                <td className="px-3 py-2 text-gray-700">📦 Large (5-15kg)</td>
+                                                <td className="px-3 py-2 text-gray-700">Large (5-15kg)</td>
                                                 <td className="px-3 py-2 text-right font-semibold text-gray-800">৳180</td>
                                             </tr>
                                             <tr className="border-b border-gray-100">
-                                                <td className="px-3 py-2 text-gray-700">🔶 Fragile</td>
+                                                <td className="px-3 py-2 text-gray-700">Fragile</td>
                                                 <td className="px-3 py-2 text-right font-semibold text-gray-800">৳150</td>
                                             </tr>
                                             <tr className="border-b border-gray-100 bg-gray-50">
-                                                <td className="px-3 py-2 text-gray-700">💧 Liquid</td>
+                                                <td className="px-3 py-2 text-gray-700">Liquid</td>
                                                 <td className="px-3 py-2 text-right font-semibold text-gray-800">৳160</td>
                                             </tr>
                                             <tr>
-                                                <td className="px-3 py-2 text-gray-700">💻 Electronics</td>
+                                                <td className="px-3 py-2 text-gray-700">Electronics</td>
                                                 <td className="px-3 py-2 text-right font-semibold text-gray-800">৳200</td>
                                             </tr>
                                         </tbody>

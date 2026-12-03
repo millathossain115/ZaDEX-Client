@@ -101,7 +101,7 @@ const RiderOverview = () => {
                     />
                     <StatCard 
                         title="Average Rating" 
-                        value={`${stats.averageRating} ⭐`} 
+                        value={stats.averageRating} 
                         accent="slate"
                         icon={
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg>
@@ -135,22 +135,22 @@ const RiderOverview = () => {
                                         <div key={parcel._id} className="p-3 transition hover:bg-gray-50/80">
                                             <div className="flex flex-col lg:flex-row lg:items-center gap-3">
                                                 <div className="min-w-0 lg:w-44">
-                                                    <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">Parcel #{parcel._id.slice(-6)}</span>
-                                                    <h3 className="font-black text-base text-gray-900 mt-0.5">Earn {formatCurrency(parcel.riderReward)}</h3>
+                                                    <span className="text-xs font-medium text-gray-500">Parcel #{parcel._id.slice(-6)}</span>
+                                                    <h3 className="font-semibold text-base text-gray-900 mt-0.5 tabular-nums">Earn {formatCurrency(parcel.riderReward)}</h3>
                                                 </div>
-                                                <div className="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded text-[10px] font-black uppercase self-start lg:self-auto">
+                                                <div className="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded text-xs font-medium self-start lg:self-auto">
                                                     {parcel.parcelWeight} kg
                                                 </div>
                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2 flex-1 min-w-0 text-sm">
                                                     <div className="bg-gray-50 px-3 py-2 rounded-lg border border-gray-100">
-                                                        <p className="text-[10px] text-gray-400 font-black uppercase tracking-wider mb-0.5 flex items-center gap-1">
+                                                        <p className="text-xs text-gray-500 font-medium mb-0.5 flex items-center gap-1">
                                                             <svg className="w-3 h-3 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
                                                             Pickup
                                                         </p>
                                                         <p className="font-semibold text-gray-900 truncate">{parcel.senderArea}, {parcel.senderDistrict}</p>
                                                     </div>
                                                     <div className="bg-gray-50 px-3 py-2 rounded-lg border border-gray-100">
-                                                        <p className="text-[10px] text-gray-400 font-black uppercase tracking-wider mb-0.5 flex items-center gap-1">
+                                                        <p className="text-xs text-gray-500 font-medium mb-0.5 flex items-center gap-1">
                                                             <svg className="w-3 h-3 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
                                                             Drop-off
                                                         </p>
@@ -161,14 +161,14 @@ const RiderOverview = () => {
                                                     <button 
                                                         disabled={actionLoading === parcel._id}
                                                         onClick={() => handleUpdateStatus(parcel, 'accept')}
-                                                        className="flex-1 bg-[#03373D] text-white py-2 rounded-lg text-xs font-black hover:bg-emerald-600 hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-emerald-500/25 active:translate-y-0 active:scale-[0.98] transition-all flex justify-center items-center disabled:opacity-70 disabled:hover:translate-y-0 disabled:hover:shadow-none cursor-pointer"
+                                                        className="flex-1 bg-[#03373D] text-white py-2 rounded-lg text-xs font-semibold hover:bg-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/25 active:scale-[0.99] transition-colors duration-150 flex justify-center items-center disabled:opacity-70 cursor-pointer"
                                                     >
                                                         {actionLoading === parcel._id ? <Spinner /> : 'Accept'}
                                                     </button>
                                                     <button 
                                                         disabled={actionLoading === parcel._id}
                                                         onClick={() => handleUpdateStatus(parcel, 'decline')}
-                                                        className="flex-none bg-red-50 text-red-600 px-4 py-2 rounded-lg text-xs font-black hover:bg-red-500 hover:text-white hover:-translate-y-0.5 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-red-500/20 active:translate-y-0 active:scale-[0.98] transition-all flex items-center justify-center disabled:opacity-70 disabled:hover:translate-y-0 disabled:hover:shadow-none cursor-pointer"
+                                                        className="flex-none bg-red-50 text-red-600 px-4 py-2 rounded-lg text-xs font-semibold hover:bg-red-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-red-500/20 active:scale-[0.99] transition-colors duration-150 flex items-center justify-center disabled:opacity-70 cursor-pointer"
                                                     >
                                                         {actionLoading === parcel._id ? null : 'Decline'}
                                                     </button>
@@ -291,24 +291,24 @@ const RiderOverview = () => {
 
                     {/* Right Column: Wallet & Payouts */}
                     <div>
-                        <section className="bg-gradient-to-br from-[#03373D] to-[#025a63] rounded-xl p-4 text-white shadow-lg sticky top-6">
-                            <h2 className="text-xs font-black text-white/70 uppercase tracking-widest mb-4 flex items-center gap-2">
+                        <section className="bg-[#03373D] rounded-xl p-4 text-white shadow-xs sticky top-6">
+                            <h2 className="text-xs font-medium text-white/75 mb-4 flex items-center gap-2">
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                                 Finance
                             </h2>
                             
                             <div className="mb-4">
                                 <p className="text-xs text-white/70">Available Balance</p>
-                                <p className="text-3xl font-black mt-0.5 leading-none">{formatCurrency(stats.currentBalance)}</p>
+                                <p className="text-3xl font-semibold mt-0.5 leading-none tabular-nums">{formatCurrency(stats.currentBalance)}</p>
                             </div>
                             
-                            <button className="w-full bg-white text-[#03373D] font-black py-2.5 rounded-lg hover:bg-emerald-400 hover:text-[#03373D] hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-emerald-300/40 active:translate-y-0 active:scale-[0.98] transition-all shadow-sm mb-5 text-sm cursor-pointer">
+                            <button className="w-full bg-white text-[#03373D] font-semibold py-2.5 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-white/40 active:scale-[0.99] transition-colors duration-150 mb-5 text-sm cursor-pointer">
                                 Request Withdrawal
                             </button>
 
                             <div className="space-y-4">
                                 <div>
-                                    <h3 className="text-[10px] font-black uppercase tracking-widest text-white/60 mb-2 border-b border-white/10 pb-2">Recent Transfers</h3>
+                                    <h3 className="text-xs font-medium text-white/70 mb-2 border-b border-white/10 pb-2">Recent Transfers</h3>
                                     {transactions.length === 0 ? (
                                         <p className="text-xs text-white/50 italic">No recent withdrawals.</p>
                                     ) : (
@@ -327,7 +327,7 @@ const RiderOverview = () => {
                                 </div>
 
                                 <div>
-                                    <h3 className="text-[10px] font-black uppercase tracking-widest text-white/60 mb-2 border-b border-white/10 pb-2">Latest Earnings</h3>
+                                    <h3 className="text-xs font-medium text-white/70 mb-2 border-b border-white/10 pb-2">Latest Earnings</h3>
                                     {completedTasks.length === 0 ? (
                                         <p className="text-xs text-white/50 italic">No earnings yet.</p>
                                     ) : (
@@ -366,11 +366,11 @@ const StatCard = ({ title, value, accent, icon }) => {
     };
 
     return (
-        <div className={`bg-gradient-to-br ${tones[accent]} rounded-xl border shadow-sm p-3.5 relative overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-md cursor-default`}>
+        <div className={`bg-gradient-to-br ${tones[accent]} rounded-xl border shadow-xs p-3.5 relative overflow-hidden cursor-default`}>
             <div className="flex justify-between items-start">
                 <div className="min-w-0">
-                    <p className="text-[10px] font-black uppercase tracking-widest opacity-75 mb-1 truncate">{title}</p>
-                    <p className="text-xl lg:text-2xl font-black leading-tight">{value}</p>
+                    <p className="text-xs font-medium opacity-80 mb-1 truncate">{title}</p>
+                    <p className="text-xl lg:text-2xl font-semibold leading-tight tabular-nums">{value}</p>
                 </div>
                 <div className={`p-2 rounded-lg shrink-0 ${iconBgTones[accent]}`}>
                     {icon}

@@ -8,10 +8,10 @@
 
 .scroll-fade-up {
   opacity: 0;
-  transform: translateY(60px);
+  transform: translateY(16px);
   transition:
-    opacity 1s ease-out,
-    transform 1s ease-out;
+    opacity 0.35s ease-out,
+    transform 0.35s ease-out;
 }
 .scroll-fade-up.visible {
   opacity: 1;
@@ -20,10 +20,10 @@
 
 .scroll-fade-down {
   opacity: 0;
-  transform: translateY(-60px);
+  transform: translateY(-16px);
   transition:
-    opacity 1s ease-out,
-    transform 1s ease-out;
+    opacity 0.35s ease-out,
+    transform 0.35s ease-out;
 }
 .scroll-fade-down.visible {
   opacity: 1;
@@ -32,10 +32,10 @@
 
 .scroll-fade-left {
   opacity: 0;
-  transform: translateX(-60px);
+  transform: translateX(-16px);
   transition:
-    opacity 1s ease-out,
-    transform 1s ease-out;
+    opacity 0.35s ease-out,
+    transform 0.35s ease-out;
 }
 .scroll-fade-left.visible {
   opacity: 1;
@@ -44,10 +44,10 @@
 
 .scroll-fade-right {
   opacity: 0;
-  transform: translateX(60px);
+  transform: translateX(16px);
   transition:
-    opacity 1s ease-out,
-    transform 1s ease-out;
+    opacity 0.35s ease-out,
+    transform 0.35s ease-out;
 }
 .scroll-fade-right.visible {
   opacity: 1;
@@ -56,10 +56,10 @@
 
 .scroll-zoom-in {
   opacity: 0;
-  transform: scale(0.85);
+  transform: scale(0.96);
   transition:
-    opacity 1s ease-out,
-    transform 1s ease-out;
+    opacity 0.35s ease-out,
+    transform 0.35s ease-out;
 }
 .scroll-zoom-in.visible {
   opacity: 1;

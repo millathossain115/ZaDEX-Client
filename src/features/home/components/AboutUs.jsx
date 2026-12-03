@@ -24,7 +24,7 @@ const tabs = [
             </svg>
         ),
         content: [
-            "Our mission at Zadex is to empower businesses and individuals across Bangladesh by providing reliable, affordable, and technology-driven delivery solutions. We believe that seamless logistics is the backbone of economic growth, and we are committed to making it available to everyone — from small shop owners to large enterprises.",
+            "Our mission at Zadex is to empower businesses and individuals across Bangladesh by providing reliable, affordable, and technology-driven delivery solutions. We believe that dependable logistics is the backbone of economic growth, and we are committed to making it available to everyone — from small shop owners to large enterprises.",
             "We strive to bridge the gap between urban convenience and rural accessibility. Every district, every town, and every village deserves access to efficient delivery services. That's why we invest heavily in expanding our coverage, training our riders, and improving our technology to ensure no corner of Bangladesh is left behind.",
             "Beyond just moving parcels, our mission is to build trust. Every package carries someone's expectations, and we treat each delivery as a promise. With transparent pricing, real-time updates, and dedicated customer support, we aim to set a new standard for what delivery services in Bangladesh can be."
         ]
@@ -69,7 +69,7 @@ const AboutUs = () => {
             {/* Hero Section */}
             <div className="max-w-9/10 mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-6">
                 <div className="text-center mb-6">
-                    <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-4">
+                    <h1 className="text-3xl md:text-4xl font-semibold text-gray-900 mb-4">
                         About <span className="text-[#03373D]">Us</span>
                     </h1>
                     <p className="text-gray-500 max-w-2xl mx-auto text-lg leading-relaxed">
@@ -95,9 +95,9 @@ const AboutUs = () => {
                             <button
                                 key={tab.id}
                                 onClick={() => setActiveTab(tab.id)}
-                                className={`flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold transition-all duration-300 cursor-pointer ${
+                                className={`flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-semibold transition-colors duration-150 cursor-pointer ${
                                     activeTab === tab.id
-                                        ? 'bg-[#03373D] text-white shadow-lg shadow-[#03373D]/20'
+                                        ? 'bg-[#03373D] text-white'
                                         : 'bg-white text-gray-600 hover:bg-gray-100 hover:text-[#03373D] border border-gray-200'
                                 }`}
                             >

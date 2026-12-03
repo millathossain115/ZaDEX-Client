@@ -5,7 +5,6 @@ import useAxiosSecure from '@/shared/hooks/useAxiosSecure';
 import { createAuthToken } from '@/shared/services/authToken';
 
 const SocialLogin = () => {
-
     const { googleSignIn } = useContext(AuthContext);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const navigate = useNavigate();
@@ -38,14 +37,14 @@ const SocialLogin = () => {
             .finally(() => {
                 setIsSubmitting(false);
             });
-    }
+    };
 
     return (
         <div>
             <button
                 type="button"
                 disabled={isSubmitting}
-                className="w-full flex items-center justify-center gap-3 py-3.5 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-all duration-200 shadow-sm hover:shadow-md cursor-pointer group"
+                className="w-full flex items-center justify-center gap-3 py-3 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-colors duration-150 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                 onClick={handleGoogleSignIn}
             >
                 <svg className="w-5 h-5" viewBox="0 0 24 24">
@@ -66,8 +65,8 @@ const SocialLogin = () => {
                         fill="#EA4335"
                     />
                 </svg>
-                <span className="text-sm font-semibold text-gray-600 group-hover:text-gray-800 transition-colors">
-                    {isSubmitting ? 'Signing in with Google...' : 'Login with Google'}
+                <span className="text-sm font-medium text-gray-700">
+                    {isSubmitting ? 'Signing in with Google...' : 'Continue with Google'}
                 </span>
             </button>
         </div>

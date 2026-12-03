@@ -61,7 +61,7 @@ const ViewParcel = () => {
         <div className="max-w-4xl mx-auto py-8">
             <div className="flex items-center justify-between mb-8">
                 <div>
-                    <h1 className="text-3xl font-extrabold text-gray-900 mb-2">Parcel Details</h1>
+                    <h1 className="text-2xl md:text-3xl font-semibold text-gray-900 mb-2">Parcel Details</h1>
                     <p className="text-gray-500">View information and tracing ID for <span className="font-semibold text-gray-800">{parcel.parcelName || 'your parcel'}</span>.</p>
                 </div>
                 <button
@@ -72,19 +72,19 @@ const ViewParcel = () => {
                 </button>
             </div>
 
-            <div className="bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
+            <div className="bg-white rounded-2xl shadow-xs border border-gray-200 overflow-hidden">
                 {/* Header Information Segment */}
-                <div className="bg-linear-to-r from-purple-800 to-indigo-900 p-8 text-white flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                <div className="bg-[#03373D] p-8 text-white flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
                     <div>
-                        <p className="text-purple-200 text-sm font-semibold mb-1 uppercase tracking-wider">Tracing ID (Parcel _ID)</p>
-                        <h2 className="text-2xl md:text-4xl font-mono font-extrabold break-all">{parcel.transactionId || parcel._id}</h2>
+                        <p className="text-white/75 text-xs font-medium mb-1">Tracing ID</p>
+                        <h2 className="text-2xl md:text-3xl font-mono font-semibold break-all">{parcel.transactionId || parcel._id}</h2>
                     </div>
                     <button
                         onClick={handleCopy}
-                        className={`shrink-0 flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-sm transition-all shadow-lg ${
+                        className={`shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition-colors duration-150 cursor-pointer ${
                             copied 
-                            ? 'bg-emerald-500 hover:bg-emerald-600 shadow-emerald-500/20 text-white' 
-                            : 'bg-white text-indigo-900 hover:bg-gray-50 shadow-white/20'
+                            ? 'bg-emerald-600 hover:bg-emerald-700 text-white' 
+                            : 'bg-white text-[#03373D] hover:bg-gray-100'
                         }`}
                     >
                         {copied ? (
@@ -92,7 +92,7 @@ const ViewParcel = () => {
                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                                 </svg>
-                                Copied Link!
+                                Copied
                             </>
                         ) : (
                             <>
@@ -110,22 +110,22 @@ const ViewParcel = () => {
                     {/* Sender Details */}
                     <div>
                         <h3 className="text-lg font-bold text-gray-900 mb-4 pb-2 border-b border-gray-100 flex items-center gap-2">
-                            <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="w-5 h-5 text-[#03373D]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                             </svg>
                             Sender Information
                         </h3>
                         <div className="space-y-4">
                             <div>
-                                <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Name</p>
+                                <p className="text-xs font-medium text-gray-500 mb-1">Name</p>
                                 <p className="text-sm font-semibold text-gray-900">{parcel.senderName || parcel.name || 'N/A'}</p>
                             </div>
                             <div>
-                                <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Phone</p>
+                                <p className="text-xs font-medium text-gray-500 mb-1">Phone</p>
                                 <p className="text-sm font-semibold text-gray-900">{parcel.senderPhone || parcel.phone || 'N/A'}</p>
                             </div>
                             <div>
-                                <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Sender District</p>
+                                <p className="text-xs font-medium text-gray-500 mb-1">Sender District</p>
                                 <p className="text-sm font-semibold text-gray-900">{parcel.senderDistrict || 'N/A'}</p>
                             </div>
                         </div>
@@ -134,7 +134,7 @@ const ViewParcel = () => {
                     {/* Receiver Details */}
                     <div>
                         <h3 className="text-lg font-bold text-gray-900 mb-4 pb-2 border-b border-gray-100 flex items-center gap-2">
-                            <svg className="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="w-5 h-5 text-[#03373D]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
@@ -142,19 +142,19 @@ const ViewParcel = () => {
                         </h3>
                         <div className="space-y-4">
                             <div>
-                                <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Receiver Name</p>
+                                <p className="text-xs font-medium text-gray-500 mb-1">Receiver Name</p>
                                 <p className="text-sm font-semibold text-gray-900">{parcel.receiverName || 'N/A'}</p>
                             </div>
                             <div>
-                                <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Receiver Phone</p>
+                                <p className="text-xs font-medium text-gray-500 mb-1">Receiver Phone</p>
                                 <p className="text-sm font-semibold text-gray-900">{parcel.receiverPhone || 'N/A'}</p>
                             </div>
                             <div>
-                                <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Delivery District</p>
+                                <p className="text-xs font-medium text-gray-500 mb-1">Delivery District</p>
                                 <p className="text-sm font-semibold text-gray-900">{parcel.receiverDistrict || 'N/A'}</p>
                             </div>
                             <div>
-                                <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Full Address</p>
+                                <p className="text-xs font-medium text-gray-500 mb-1">Full Address</p>
                                 <p className="text-sm font-semibold text-gray-900">{parcel.receiverAddress || parcel.deliveryAddress || 'N/A'}</p>
                             </div>
                         </div>
@@ -170,20 +170,20 @@ const ViewParcel = () => {
                         </h3>
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                             <div className="bg-gray-50 p-4 rounded-xl">
-                                <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Parcel Type</p>
+                                <p className="text-xs font-medium text-gray-500 mb-1">Parcel Type</p>
                                 <p className="text-sm font-bold text-gray-900">{parcel.parcelTypeName || parcel.parcelType || 'N/A'}</p>
                             </div>
                             <div className="bg-gray-50 p-4 rounded-xl">
-                                <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Weight</p>
+                                <p className="text-xs font-medium text-gray-500 mb-1">Weight</p>
                                 <p className="text-sm font-bold text-gray-900">{parcel.parcelWeight || parcel.weight || 0} kg</p>
                             </div>
                             <div className="bg-gray-50 p-4 rounded-xl">
-                                <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Requested Date</p>
+                                <p className="text-xs font-medium text-gray-500 mb-1">Requested Date</p>
                                 <p className="text-sm font-bold text-gray-900">{parcel.pickupDate || parcel.requestedDate || 'N/A'}</p>
                             </div>
                             <div className="bg-gray-50 p-4 rounded-xl border border-[#03373D]/20">
-                                <p className="text-xs font-bold text-[#03373D] uppercase tracking-wider mb-1">Total Cost</p>
-                                <p className="text-sm font-extrabold text-[#03373D]">৳{parcel.totalCost || parcel.price || 0}</p>
+                                <p className="text-xs font-medium text-[#03373D] mb-1">Total Cost</p>
+                                <p className="text-sm font-semibold text-[#03373D] tabular-nums">৳{parcel.totalCost || parcel.price || 0}</p>
                             </div>
                         </div>
                     </div>

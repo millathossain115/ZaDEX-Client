@@ -1,138 +1,96 @@
 import { useState } from 'react';
-import useScrollAnimation from '@/shared/hooks/useScrollAnimation';
+import { Link } from 'react-router-dom';
 
-const faqData = [
+const faqs = [
     {
-        id: 1,
-        question: 'How do I track my parcel in real time?',
-        answer:
-            "Once your parcel is picked up, you will receive a unique tracking ID. Simply enter this ID on our website or app to see live updates on your shipment's current location, estimated delivery time, and full journey history.",
+        question: 'How is delivery cost calculated?',
+        answer: 'Pricing is based on parcel type (starting at ৳50 for documents and ৳80 for small parcels), weight tier, and whether the route is same-city (1×) or inter-city (1.6×). You can check exact fares in the pricing calculator before booking.',
     },
     {
-        id: 2,
-        question: 'What areas does Zadex currently cover for delivery?',
-        answer:
-            'Zadex currently operates across all major cities and surrounding suburban areas. We are continuously expanding our coverage network. You can check if your area is serviceable by entering your postal code on our coverage page.',
+        question: 'Which districts does ZaDex cover?',
+        answer: 'ZaDex covers all 64 districts across 8 divisions in Bangladesh. Check the coverage map to see active pickup and delivery hubs in your area.',
     },
     {
-        id: 3,
-        question: 'How can I become a delivery merchant with Zadex?',
-        answer:
-            'Becoming a merchant is simple! Click on the "Become a Merchant" button, fill out the registration form with your business details, and our team will review your application within 24-48 hours. Once approved, you can start shipping right away.',
+        question: 'How do I track my parcel?',
+        answer: 'After booking, use your parcel ID on the Track Parcel page in your dashboard to see timestamped pickup, hub, and delivery updates.',
     },
     {
-        id: 4,
-        question: 'What happens if my parcel is damaged or lost?',
-        answer:
-            'We take the safety of your parcels very seriously. In the rare event of damage or loss, please contact our 24/7 support team immediately. We offer full insurance coverage and will initiate a claim process to ensure you are compensated promptly.',
+        question: 'What payment methods are supported?',
+        answer: 'You can pay delivery charges via bKash, Nagad, or card directly from your dashboard, with full transaction logs and PDF receipts.',
+    },
+    {
+        question: 'How do I apply to become a ZaDex rider?',
+        answer: 'Sign in and visit the Be a Rider page to submit your NID, driving license, and bike details. Our admin team reviews applications and notifies you once approved.',
     },
 ];
 
-const AccordionItem = ({ item, isOpen, onToggle }) => {
-    return (
-        <div className={`rounded-xl shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md ${isOpen ? 'bg-[#E6F7F8] shadow-md' : 'bg-white'}`}>
-            <button
-                id={`faq-toggle-${item.id}`}
-                onClick={onToggle}
-                className="w-full flex items-center justify-between px-6 py-5 text-left cursor-pointer focus:outline-none group"
-                aria-expanded={isOpen}
-                aria-controls={`faq-content-${item.id}`}
-            >
-                <span className={`text-base md:text-lg font-semibold pr-4 transition-colors duration-200 ${isOpen ? 'text-[#03373D]' : 'text-gray-800 group-hover:text-[#03373D]'}`}>
-                    {item.question}
-                </span>
-                {/* Arrow Icon */}
-                <span
-                    className={`shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-[#03373D] transition-transform duration-300 ${
-                        isOpen ? 'rotate-180' : 'rotate-0'
-                    }`}
-                >
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="w-4 h-4 text-white"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth={2.5}
-                    >
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                    </svg>
-                </span>
-            </button>
-
-            {/* Accordion Content */}
-            <div
-                id={`faq-content-${item.id}`}
-                className={`overflow-hidden transition-all duration-400 ease-in-out ${
-                    isOpen ? 'max-h-60 opacity-100' : 'max-h-0 opacity-0'
-                }`}
-                role="region"
-                aria-labelledby={`faq-toggle-${item.id}`}
-            >
-                <div className="px-6 pb-5 pt-0">
-                    <div className="border-t-2 border-dotted border-gray-300 pt-4">
-                        <p className="text-gray-600 leading-relaxed text-sm md:text-base">
-                            {item.answer}
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
-};
-
 const FAQ = () => {
-    const [openId, setOpenId] = useState(null);
-    const [titleRef, titleVisible] = useScrollAnimation();
-    const [listRef, listVisible] = useScrollAnimation();
+    const [openIndex, setOpenIndex] = useState(0);
 
-    const handleToggle = (id) => {
-        setOpenId((prev) => (prev === id ? null : id));
+    const toggle = (index) => {
+        setOpenIndex(openIndex === index ? null : index);
     };
 
     return (
-        <section id="faq-section" className="max-w-9/10 mx-auto px-4 py-16">
-            {/* Section Title and Description */}
-            <div ref={titleRef} className={`scroll-fade-up ${titleVisible ? 'visible' : ''} text-center mb-12`}>
-                <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                    Frequently Asked Questions
-                </h2>
-                <p className="text-gray-500 max-w-2xl mx-auto text-base md:text-lg leading-relaxed">
-                    Got questions? We have got answers. Browse through our most commonly asked
-                    questions to find the information you need quickly and easily.
-                </p>
-            </div>
+        <section id="faq" className="bg-[#F6F7F7] py-16 lg:py-20">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+                    {/* Left: Header */}
+                    <div className="lg:col-span-4">
+                        <p className="text-xs font-medium text-[#0d9051] mb-2">FAQ</p>
+                        <h2 className="text-3xl font-semibold text-gray-900 tracking-tight mb-3">
+                            Common questions
+                        </h2>
+                        <p className="text-sm text-gray-600 leading-relaxed mb-6">
+                            Details on pricing, district coverage, parcel tracking, and rider onboarding.
+                        </p>
+                        <Link
+                            to="/about"
+                            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#03373D] hover:text-[#025a63] transition-colors duration-150"
+                        >
+                            Learn more about ZaDex
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                            </svg>
+                        </Link>
+                    </div>
 
-            {/* Accordion List */}
-            <div ref={listRef} className={`scroll-fade-up ${listVisible ? 'visible' : ''} max-w-full mx-auto flex flex-col gap-4`}>
-                {faqData.map((item) => (
-                    <AccordionItem
-                        key={item.id}
-                        item={item}
-                        isOpen={openId === item.id}
-                        onToggle={() => handleToggle(item.id)}
-                    />
-                ))}
-            </div>
-
-            {/* See More Button */}
-            <div className="flex justify-center mt-10">
-                <button
-                    id="see-more-faqs-btn"
-                    className="flex items-center gap-2 bg-[#03373D] text-white px-8 py-3 rounded-full font-semibold text-base hover:bg-[#025a63] transition-all duration-300 hover:shadow-lg hover:scale-105 cursor-pointer"
-                >
-                    See more FAQs
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="w-5 h-5"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth={2}
-                    >
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                    </svg>
-                </button>
+                    {/* Right: Accordion */}
+                    <div className="lg:col-span-8 divide-y divide-gray-200 bg-white rounded-2xl border border-gray-200 px-6">
+                        {faqs.map((faq, index) => {
+                            const isOpen = openIndex === index;
+                            return (
+                                <div key={faq.question}>
+                                    <button
+                                        type="button"
+                                        onClick={() => toggle(index)}
+                                        className="w-full py-5 flex items-center justify-between text-left gap-4 cursor-pointer"
+                                        aria-expanded={isOpen}
+                                    >
+                                        <span className="text-base font-medium text-gray-900">
+                                            {faq.question}
+                                        </span>
+                                        <svg
+                                            className={`w-5 h-5 text-gray-400 shrink-0 transition-transform duration-150 ${
+                                                isOpen ? 'rotate-180 text-[#03373D]' : ''
+                                            }`}
+                                            fill="none"
+                                            stroke="currentColor"
+                                            viewBox="0 0 24 24"
+                                        >
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 9l-7 7-7-7" />
+                                        </svg>
+                                    </button>
+                                    {isOpen && (
+                                        <p className="pb-5 text-sm text-gray-600 leading-relaxed">
+                                            {faq.answer}
+                                        </p>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
             </div>
         </section>
     );

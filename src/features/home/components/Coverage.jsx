@@ -186,7 +186,7 @@ const Coverage = () => {
             {/* Header Section */}
             <div className="max-w-9/10 mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8">
                 <div className="text-center mb-10">
-                    <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-4">
+                    <h1 className="text-3xl md:text-4xl font-semibold text-gray-900 mb-4">
                         Our <span className="text-[#03373D]">Coverage</span> Area
                     </h1>
                     <p className="text-gray-500 max-w-2xl mx-auto text-lg leading-relaxed">
@@ -361,19 +361,19 @@ const Coverage = () => {
                 {/* Stats bar */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
                     <div className="bg-white rounded-xl p-5 text-center shadow-sm border border-gray-100">
-                        <p className="text-2xl font-extrabold text-[#03373D]">64</p>
+                        <p className="text-2xl font-semibold tabular-nums text-[#03373D]">64</p>
                         <p className="text-xs text-gray-500 font-medium mt-1">Districts Covered</p>
                     </div>
                     <div className="bg-white rounded-xl p-5 text-center shadow-sm border border-gray-100">
-                        <p className="text-2xl font-extrabold text-[#03373D]">{totalCenters}</p>
+                        <p className="text-2xl font-semibold tabular-nums text-[#03373D]">{totalCenters}</p>
                         <p className="text-xs text-gray-500 font-medium mt-1">Service Centers</p>
                     </div>
                     <div className="bg-white rounded-xl p-5 text-center shadow-sm border border-gray-100">
-                        <p className="text-2xl font-extrabold text-[#03373D]">8</p>
+                        <p className="text-2xl font-semibold tabular-nums text-[#03373D]">8</p>
                         <p className="text-xs text-gray-500 font-medium mt-1">Divisions</p>
                     </div>
                     <div className="bg-white rounded-xl p-5 text-center shadow-sm border border-gray-100">
-                        <p className="text-2xl font-extrabold text-[#03373D]">100%</p>
+                        <p className="text-2xl font-semibold tabular-nums text-[#03373D]">100%</p>
                         <p className="text-xs text-gray-500 font-medium mt-1">Nationwide Coverage</p>
                     </div>
                 </div>

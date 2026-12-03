@@ -33,13 +33,13 @@ const DashboardLayout = () => {
     const closeAccountMenu = () => setAccountMenuOpen(false);
 
     const sidebarLinkClass = ({ isActive }) =>
-        `flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
+        `flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors duration-150 ${
             isActive
-                ? 'bg-[#03373D] text-white shadow-lg shadow-[#03373D]/20'
+                ? 'bg-[#03373D] text-white'
                 : 'text-gray-600 hover:bg-gray-100 hover:text-[#03373D]'
         }`;
 
-    const sectionLabelClass = 'text-[10px] font-black text-gray-400 uppercase tracking-widest px-4 mb-2 mt-1';
+    const sectionLabelClass = 'text-xs font-medium text-gray-400 px-4 mb-2 mt-1';
 
     const renderAdminNav = () => (
         <div className="flex-1 space-y-1 overflow-y-auto">
@@ -120,7 +120,7 @@ const DashboardLayout = () => {
                     My Profile
                 </NavLink>
 
-                <Link to="/" className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-[#03373D] transition-all duration-200" onClick={closeSidebar}>
+                <Link to="/" className="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-[#03373D] transition-colors duration-150" onClick={closeSidebar}>
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                     </svg>
@@ -184,7 +184,7 @@ const DashboardLayout = () => {
             <div className="pt-4 mt-4 border-t border-gray-100">
                 <p className={sectionLabelClass}>General</p>
 
-                <Link to="/" className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-[#03373D] transition-all duration-200" onClick={closeSidebar}>
+                <Link to="/" className="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-[#03373D] transition-colors duration-150" onClick={closeSidebar}>
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                     </svg>
@@ -266,7 +266,7 @@ const DashboardLayout = () => {
                     My Profile
                 </NavLink>
 
-                <Link to="/" className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-[#03373D] transition-all duration-200" onClick={closeSidebar}>
+                <Link to="/" className="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-[#03373D] transition-colors duration-150" onClick={closeSidebar}>
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                     </svg>
@@ -293,18 +293,18 @@ const DashboardLayout = () => {
                             </button>
                             <Link to="/" className="flex items-center gap-2">
                                 <img src={logo} alt="Zadex" className="h-7" />
-                                <span className="text-2xl font-black tracking-tight italic"><span className="text-gray-800">Za</span><span className="text-transparent bg-clip-text bg-gradient-to-r from-[#0d9051] to-emerald-400">DEX</span></span>
+                                <span className="text-xl font-semibold tracking-tight text-gray-900">Za<span className="text-[#0d9051]">DEX</span></span>
                             </Link>
                         </div>
 
                         <div className="flex items-center gap-4">
                             {!isAdminLoading && isAdmin && (
-                                <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-bold bg-[#03373D]/10 text-[#03373D] uppercase tracking-wider">
+                                <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-[#03373D]/10 text-[#03373D]">
                                     Admin
                                 </span>
                             )}
                             {!isAdminLoading && !isAdmin && !isRoleLoading && isRider && (
-                                <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-100 text-amber-700 uppercase tracking-wider">
+                                <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-100 text-amber-700">
                                     Rider
                                 </span>
                             )}
@@ -350,7 +350,7 @@ const DashboardLayout = () => {
                                                 <div className="min-w-0">
                                                     <p className="text-sm font-bold text-gray-900 truncate">{user?.displayName || 'User'}</p>
                                                     <p className="text-xs text-gray-500 truncate">{user?.email}</p>
-                                                    <span className="mt-1 inline-flex items-center rounded-md bg-[#03373D]/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#03373D]">
+                                                    <span className="mt-1 inline-flex items-center rounded-md bg-[#03373D]/10 px-2 py-0.5 text-xs font-medium text-[#03373D]">
                                                         {accountRoleLabel}
                                                     </span>
                                                 </div>
@@ -417,7 +417,7 @@ const DashboardLayout = () => {
                     <div className="fixed inset-0 bg-black/40 z-40 lg:hidden" onClick={closeSidebar}></div>
                 )}
 
-                <aside className={`fixed lg:sticky top-16 left-0 z-50 lg:z-auto h-[calc(100vh-4rem)] w-72 bg-white border-r border-gray-100 shadow-lg lg:shadow-none transform transition-transform duration-300 ease-in-out ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
+                <aside className={`fixed lg:sticky top-16 left-0 z-50 lg:z-auto h-[calc(100vh-4rem)] w-72 bg-white border-r border-gray-200 shadow-md lg:shadow-none transform transition-transform duration-200 ease-in-out ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
                     <div className="flex flex-col h-full p-5">
                         <div className={`rounded-2xl p-4 mb-6 text-white ${isAdmin ? 'bg-linear-to-br from-[#1a1a2e] to-[#16213e]' : isRider ? 'bg-linear-to-br from-[#7c2d12] to-[#c2410c]' : 'bg-linear-to-br from-[#03373D] to-[#025a63]'}`}>
                             <div className="flex items-center gap-3">
@@ -432,8 +432,8 @@ const DashboardLayout = () => {
                                     <p className="font-bold text-sm truncate">{user?.displayName || 'User'}</p>
                                     <p className="text-xs text-white/60 truncate">{user?.email}</p>
                                 </div>
-                                {isAdmin && <span className="px-2 py-0.5 rounded-md text-[9px] font-black bg-white/15 uppercase tracking-wider shrink-0">Admin</span>}
-                                {!isAdmin && isRider && <span className="px-2 py-0.5 rounded-md text-[9px] font-black bg-white/15 uppercase tracking-wider shrink-0">Rider</span>}
+                                {isAdmin && <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-white/15 shrink-0">Admin</span>}
+                                {!isAdmin && isRider && <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-white/15 shrink-0">Rider</span>}
                             </div>
                         </div>
 
@@ -448,7 +448,7 @@ const DashboardLayout = () => {
                         <div className="pt-4 border-t border-gray-100">
                             <button
                                 onClick={handleLogout}
-                                className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-red-500 hover:bg-red-50 transition-all duration-200 w-full cursor-pointer"
+                                className="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 transition-colors duration-150 w-full cursor-pointer"
                             >
                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />

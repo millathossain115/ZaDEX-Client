@@ -262,7 +262,7 @@ const AllParcels = () => {
                 bg: 'bg-white',
                 activeBg: 'bg-[#03373D]',
                 shadow: 'shadow-sm',
-                activeShadow: 'shadow-xl shadow-[#03373D]/20',
+                activeShadow: 'shadow-xs',
                 iconBg: 'bg-[#03373D]/10',
                 iconColor: 'text-[#03373D]',
                 activeIconBg: 'bg-white/20',
@@ -282,7 +282,7 @@ const AllParcels = () => {
                 bg: 'bg-white',
                 activeBg: 'bg-amber-400',
                 shadow: 'shadow-sm',
-                activeShadow: 'shadow-xl shadow-amber-400/30',
+                activeShadow: 'shadow-xs',
                 iconBg: 'bg-amber-100',
                 iconColor: 'text-amber-600',
                 activeIconBg: 'bg-white/20',
@@ -302,7 +302,7 @@ const AllParcels = () => {
                 bg: 'bg-white',
                 activeBg: 'bg-sky-500',
                 shadow: 'shadow-sm',
-                activeShadow: 'shadow-xl shadow-sky-500/30',
+                activeShadow: 'shadow-xs',
                 iconBg: 'bg-sky-100',
                 iconColor: 'text-sky-600',
                 activeIconBg: 'bg-white/20',
@@ -322,7 +322,7 @@ const AllParcels = () => {
                 bg: 'bg-white',
                 activeBg: 'bg-emerald-500',
                 shadow: 'shadow-sm',
-                activeShadow: 'shadow-xl shadow-emerald-500/30',
+                activeShadow: 'shadow-xs',
                 iconBg: 'bg-emerald-100',
                 iconColor: 'text-emerald-600',
                 activeIconBg: 'bg-white/20',
@@ -341,21 +341,21 @@ const AllParcels = () => {
             {selectedIds.length > 0 && (
                 <div className="fixed bottom-4 sm:bottom-10 left-1/2 -translate-x-1/2 z-[9999] bg-[#03373D] text-white p-3 sm:px-8 sm:py-4 rounded-2xl sm:rounded-3xl shadow-2xl flex items-center gap-2 flex-wrap sm:flex-nowrap sm:gap-8 animate-in slide-in-from-bottom-5 w-[95%] sm:w-auto max-w-xl justify-center sm:justify-start">
                     <div className="flex items-center gap-3">
-                         <span className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-black text-sm">{selectedIds.length}</span>
-                         <span className="hidden sm:inline text-xs font-black uppercase tracking-widest text-white/70">Selected</span>
+                         <span className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-semibold text-sm tabular-nums">{selectedIds.length}</span>
+                         <span className="hidden sm:inline text-xs font-medium text-white/75">Selected</span>
                     </div>
                     <div className="hidden sm:block h-6 w-px bg-white/10"></div>
                     <div className="flex items-center gap-2 sm:gap-3">
                         <button 
                             onClick={() => { setSelectedRider(''); setBulkAssignModal(true); }}
-                            className="bg-emerald-400 text-[#03373D] px-3 sm:px-5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-emerald-300 transition-all cursor-pointer flex items-center gap-1.5 sm:gap-2"
+                            className="bg-emerald-400 text-[#03373D] px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold hover:bg-emerald-300 transition-colors duration-150 cursor-pointer flex items-center gap-1.5 sm:gap-2"
                         >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4"/></svg>
                             <span className="sm:inline">Assign</span>
                         </button>
                         <button 
                             onClick={handleBulkCancel}
-                            className="bg-rose-500/10 text-rose-400 border border-rose-500/20 px-3 sm:px-5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-rose-500 hover:text-white transition-all cursor-pointer flex items-center gap-1.5 sm:gap-2"
+                            className="bg-rose-500/10 text-rose-300 border border-rose-500/20 px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold hover:bg-rose-500 hover:text-white transition-colors duration-150 cursor-pointer flex items-center gap-1.5 sm:gap-2"
                         >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                             <span className="sm:inline">Cancel</span>
@@ -370,7 +370,7 @@ const AllParcels = () => {
             {/* Page Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">All Parcels</h1>
+                    <h1 className="text-2xl md:text-3xl font-semibold text-gray-900 tracking-tight">All Parcels</h1>
                     <p className="text-sm text-gray-500 mt-1 font-medium italic">Manage every parcel currently in the system</p>
                 </div>
                 <div className="text-sm text-gray-400 font-medium">
@@ -386,7 +386,7 @@ const AllParcels = () => {
                         <button
                             key={card.key}
                             onClick={() => setFilter(card.key)}
-                            className={`relative p-5 rounded-2xl border-none transition-all duration-300 cursor-pointer group ${
+                            className={`relative p-5 rounded-2xl border transition-colors duration-150 cursor-pointer group ${
                                 isActive
                                     ? `${card.colors.activeBg} ${card.colors.activeShadow} text-white scale-[1.02]`
                                     : `${card.colors.bg} ${card.colors.shadow} hover:shadow-md hover:scale-[1.01]`
@@ -401,7 +401,7 @@ const AllParcels = () => {
                                     {card.icon}
                                 </div>
                                 <div className="text-left">
-                                    <p className={`text-2xl font-extrabold ${isActive ? 'text-white' : 'text-gray-900'}`}>{card.count}</p>
+                                    <p className={`text-2xl font-semibold tabular-nums ${isActive ? 'text-white' : 'text-gray-900'}`}>{card.count}</p>
                                     <p className={`text-xs font-medium ${isActive ? 'text-white/70' : 'text-gray-500'}`}>{card.label}</p>
                                 </div>
                             </div>
@@ -414,13 +414,13 @@ const AllParcels = () => {
             <div className="rounded-2xl border border-gray-100 bg-white p-3 shadow-sm">
                 <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                        <span className="text-xs font-bold text-gray-400 uppercase tracking-widest whitespace-nowrap">Time Range:</span>
+                        <span className="text-xs font-medium text-gray-500 whitespace-nowrap">Time range:</span>
                         <div className="flex flex-wrap gap-1">
                         {['all', 'today', '7days', 'month'].map((range) => (
                              <button
                                  key={range}
                                  onClick={() => setDateFilter(range)}
-                                 className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-tighter transition-all ${
+                                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 ${
                                      dateFilter === range ? 'bg-[#03373D] text-white shadow-md' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
                                  }`}
                              >
@@ -438,7 +438,7 @@ const AllParcels = () => {
 
             {/* Table — Desktop */}
             <div className="hidden lg:block bg-white rounded-3xl border border-gray-100 shadow-sm overflow-x-auto overflow-y-auto h-[calc(100vh-300px)]">
-                <div className="sticky top-0 z-20 grid grid-cols-[44px_repeat(7,minmax(0,1fr))] gap-4 px-6 py-4 bg-gray-50 border-b border-gray-100 text-xs font-bold text-gray-400 uppercase tracking-widest items-center shadow-sm min-w-[1100px]">
+                <div className="sticky top-0 z-20 grid grid-cols-[44px_repeat(7,minmax(0,1fr))] gap-4 px-6 py-3.5 bg-gray-50 border-b border-gray-200 text-xs font-medium text-gray-500 items-center min-w-[1100px]">
                     <div className="flex justify-center">
                          <input 
                             type="checkbox" 
@@ -458,7 +458,7 @@ const AllParcels = () => {
 
                 {paginatedParcels.length === 0 ? (
                     <div className="p-20 text-center min-w-[1100px]">
-                         <p className="text-gray-400 text-sm font-bold uppercase tracking-widest">No matching parcels found</p>
+                         <p className="text-gray-500 text-sm font-medium">No matching parcels found</p>
                     </div>
                 ) : (
                     paginatedParcels.map(parcel => (
@@ -489,12 +489,12 @@ const AllParcels = () => {
                                 <p className="text-[10px] text-gray-400 mt-1">{parcel.parcelWeight || parcel.weight} kg</p>
                             </div>
                             <div className="min-w-0">
-                                <span className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest border ${getPaymentStatusColor(parcel.paymentStatus)}`}>
+                                <span className={`px-2.5 py-0.5 rounded-md text-xs font-medium border ${getPaymentStatusColor(parcel.paymentStatus)}`}>
                                     {parcel.paymentStatus || 'Unpaid'}
                                 </span>
                             </div>
                             <div className="min-w-0">
-                                <span className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest border ${getStatusColor(parcel.status)}`}>
+                                <span className={`px-2.5 py-0.5 rounded-md text-xs font-medium border ${getStatusColor(parcel.status)}`}>
                                     {parcel.status || 'Pending'}
                                 </span>
                             </div>
@@ -522,14 +522,14 @@ const AllParcels = () => {
                 {/* Pagination */}
                 {totalPages > 1 && (
                     <div className="flex items-center justify-between px-6 py-4 bg-gray-50 border-t border-gray-100 min-w-[1100px]">
-                        <p className="text-xs text-gray-400 font-bold uppercase tracking-widest">Page {currentPage} of {totalPages}</p>
+                        <p className="text-xs text-gray-500 font-medium tabular-nums">Page {currentPage} of {totalPages}</p>
                         <div className="flex items-center gap-1">
                             {getPageNumbers().map(page => (
                                 <button
                                     key={page}
                                     onClick={() => setCurrentPage(page)}
-                                    className={`w-9 h-9 rounded-xl text-xs font-black transition cursor-pointer ${
-                                        page === currentPage ? 'bg-[#03373D] text-white shadow-lg shadow-[#03373D]/20' : 'text-gray-400 hover:bg-gray-100'
+                                    className={`w-9 h-9 rounded-xl text-xs font-semibold tabular-nums transition-colors duration-150 cursor-pointer ${
+                                        page === currentPage ? 'bg-[#03373D] text-white' : 'text-gray-500 hover:bg-gray-100'
                                     }`}
                                 >
                                     {page}
@@ -562,7 +562,7 @@ const AllParcels = () => {
                 <div className="flex-1 overflow-y-auto p-4 space-y-3">
                     {paginatedParcels.length === 0 ? (
                         <div className="flex items-center justify-center h-full">
-                            <p className="text-gray-400 text-sm font-bold uppercase tracking-widest">No matching parcels found</p>
+                            <p className="text-gray-500 text-sm font-medium">No matching parcels found</p>
                         </div>
                     ) : (
                         paginatedParcels.map(parcel => (
@@ -661,7 +661,7 @@ const AllParcels = () => {
                             <button
                                 key={page}
                                 onClick={() => setCurrentPage(page)}
-                                className={`w-9 h-9 rounded-xl text-xs font-black transition cursor-pointer ${page === currentPage ? 'bg-[#03373D] text-white shadow-lg shadow-[#03373D]/20' : 'text-gray-400 hover:bg-gray-100'}`}
+                                className={`w-9 h-9 rounded-xl text-xs font-semibold tabular-nums transition-colors duration-150 cursor-pointer ${page === currentPage ? 'bg-[#03373D] text-white' : 'text-gray-500 hover:bg-gray-100'}`}
                             >{page}</button>
                         ))}
                     </div>
