@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import useAuth from '@/shared/hooks/useAuth';
 import useAxiosSecure from '@/shared/hooks/useAxiosSecure';
+import usePageMeta from '@/shared/hooks/usePageMeta';
 
 const parcelTypes = [
     { value: 'document', label: 'Document', base: 50 },
@@ -55,6 +56,11 @@ const AddParcel = () => {
     const navigate = useNavigate();
     const { pathname } = useLocation();
     const isDashboard = pathname.startsWith('/dashboard');
+    usePageMeta({
+        title: 'Book a Parcel Online | ZaDex Bangladesh',
+        description: 'Schedule a door-to-door parcel pickup anywhere in Bangladesh with instant fare calculation and live tracking.',
+        path: '/add-parcel',
+    });
 
     const todayStr = new Date().toLocaleDateString('en-CA');
 

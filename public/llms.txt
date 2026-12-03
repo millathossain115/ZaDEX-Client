@@ -1,0 +1,23 @@
+# ZaDex
+
+> Door-to-door parcel delivery, instant fare calculation, and live shipment tracking across all 64 districts in Bangladesh.
+
+## Overview
+ZaDex is a Bangladesh-wide courier and parcel logistics platform serving customers, riders, and fleet dispatchers. Customers can book pickups online, calculate shipping costs by parcel type, weight, and district, pay online or via Cash on Delivery (COD), and track deliveries in real time.
+
+## Coverage & Service Area
+- **Country**: Bangladesh (all 64 districts, including Dhaka, Chattogram, Rajshahi, Khulna, Sylhet, Rangpur, Barishal, and Mymensingh)
+- **Delivery Modes**: Same-district delivery (1.0x distance rate) and inter-district delivery (1.6x distance rate)
+- **Parcel Categories**: Document, Small (<=1 kg), Medium (1-5 kg), Large (5-15 kg), Fragile, Liquid, Electronics (up to 30 kg)
+
+## Key Public Pages
+- [Home](https://zadex-puce.vercel.app/): Platform overview, features, and parcel workflow
+- [Coverage](https://zadex-puce.vercel.app/coverage): Interactive 64-district Bangladesh delivery map
+- [Pricing Calculator](https://zadex-puce.vercel.app/pricing): Instant shipping cost estimator by parcel type, weight, and route
+- [Book a Parcel](https://zadex-puce.vercel.app/add-parcel): Online parcel booking with scheduled pickup slots
+- [About Us](https://zadex-puce.vercel.app/about): Company mission and logistics network details
+- [Become a Rider](https://zadex-puce.vercel.app/rider): Rider onboarding and application portal
+
+## Contact & Developer
+- **Support**: support@zadex.com
+- **Developer**: Millat Hossain (https://www.millathossain.me/)

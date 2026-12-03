@@ -3,6 +3,7 @@ import 'leaflet/dist/leaflet.css';
 import React, { useMemo, useRef, useState } from 'react';
 import { MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet';
 import districtsData from '@/shared/data/districtsData';
+import usePageMeta from '@/shared/hooks/usePageMeta';
 
 // Fix default marker icon issue with webpack/vite
 delete L.Icon.Default.prototype._getIconUrl;
@@ -103,6 +104,11 @@ const MapController = ({ center, zoom }) => {
 };
 
 const Coverage = () => {
+    usePageMeta({
+        title: '64-District Coverage Map | ZaDex Bangladesh',
+        description: 'Explore ZaDex parcel delivery hubs and service centers across all 64 districts and 8 divisions of Bangladesh.',
+        path: '/coverage',
+    });
     const [searchQuery, setSearchQuery] = useState('');
     const [activeDistrict, setActiveDistrict] = useState(null);
     const [mapCenter, setMapCenter] = useState([23.685, 90.3563]); // center of Bangladesh

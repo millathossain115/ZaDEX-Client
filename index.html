@@ -2,9 +2,81 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/src/assets/logos/fav-icon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Zadex</title>
+    <meta name="theme-color" content="#03373D" />
+    <link rel="icon" type="image/svg+xml" href="/src/assets/logos/fav-icon.svg" />
+    <link rel="canonical" href="https://zadex-puce.vercel.app/" />
+
+    <title>ZaDex — Door-to-Door Parcel Delivery &amp; Tracking in Bangladesh</title>
+    <meta
+      name="description"
+      content="ZaDex offers fast, reliable door-to-door parcel delivery, live shipment tracking, and transparent pricing across all 64 districts in Bangladesh."
+    />
+    <meta
+      name="keywords"
+      content="ZaDex, parcel delivery Bangladesh, courier service Bangladesh, Dhaka courier, 64 districts delivery, live parcel tracking, COD courier Bangladesh"
+    />
+    <meta name="author" content="Millat Hossain" />
+    <meta name="robots" content="index, follow" />
+
+    <!-- Geo / Local SEO -->
+    <meta name="geo.region" content="BD" />
+    <meta name="geo.placename" content="Dhaka, Bangladesh" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ZaDex" />
+    <meta property="og:locale" content="en_BD" />
+    <meta property="og:url" content="https://zadex-puce.vercel.app/" />
+    <meta property="og:title" content="ZaDex — Door-to-Door Parcel Delivery &amp; Tracking in Bangladesh" />
+    <meta
+      property="og:description"
+      content="Book parcels online, calculate instant delivery rates, and track shipments across all 64 districts in Bangladesh."
+    />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ZaDex — Door-to-Door Parcel Delivery &amp; Tracking in Bangladesh" />
+    <meta
+      name="twitter:description"
+      content="Fast door-to-door parcel delivery and live tracking across all 64 districts in Bangladesh."
+    />
+
+    <!-- Structured Data (SEO + GEO) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "DeliveryService",
+            "name": "ZaDex",
+            "url": "https://zadex-puce.vercel.app/",
+            "description": "Door-to-door parcel delivery, cash-on-delivery (COD) settlement, and real-time shipment tracking across all 64 districts in Bangladesh.",
+            "email": "support@zadex.com",
+            "areaServed": {
+              "@type": "Country",
+              "name": "Bangladesh"
+            },
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Dhaka",
+              "addressCountry": "BD"
+            },
+            "serviceType": [
+              "Door-to-Door Parcel Delivery",
+              "Same-District Express Delivery",
+              "Inter-District Courier Service",
+              "Cash on Delivery (COD) Logistics"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "name": "ZaDex",
+            "url": "https://zadex-puce.vercel.app/"
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

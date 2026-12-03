@@ -6,9 +6,15 @@ import Brands from '@/features/home/components/Brands';
 import FAQ from '@/features/home/components/FAQ';
 import Services from '@/features/home/components/Services';
 import WorkProcess from '@/features/home/components/WorkProcess';
+import usePageMeta from '@/shared/hooks/usePageMeta';
 
 const Home = () => {
     const location = useLocation();
+    usePageMeta({
+        title: 'ZaDex — Door-to-Door Parcel Delivery & Tracking in Bangladesh',
+        description: 'Fast, reliable door-to-door parcel delivery, instant fare calculator, and live shipment tracking across all 64 districts in Bangladesh.',
+        path: '/',
+    });
 
     useEffect(() => {
         if (location.hash) {

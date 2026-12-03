@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import usePageMeta from '@/shared/hooks/usePageMeta';
 
 const parcelOptions = [
     { value: 'document', label: 'Document', base: 50 },
@@ -36,6 +37,11 @@ const weightMultiplier = (weight) => {
 };
 
 const PricingCalculator = () => {
+    usePageMeta({
+        title: 'Parcel Delivery Pricing Calculator | ZaDex Bangladesh',
+        description: 'Calculate exact parcel delivery rates across Bangladesh by weight, parcel type, and origin-destination district.',
+        path: '/pricing',
+    });
     const [parcelType, setParcelType] = useState('small');
     const [pickup, setPickup] = useState('Dhaka');
     const [destination, setDestination] = useState('Chattogram');

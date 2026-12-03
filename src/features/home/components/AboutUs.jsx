@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import usePageMeta from '@/shared/hooks/usePageMeta';
 
 const tabs = [
     {
@@ -89,6 +90,11 @@ const principles = [
 ];
 
 const AboutUs = () => {
+    usePageMeta({
+        title: 'About ZaDex — Nationwide Courier Network in Bangladesh',
+        description: 'Learn how ZaDex connects all 64 districts in Bangladesh with fast door-to-door parcel delivery, dedicated riders, and live tracking.',
+        path: '/about',
+    });
     const [activeTab, setActiveTab] = useState('story');
     const activeContent = tabs.find(t => t.id === activeTab);
 

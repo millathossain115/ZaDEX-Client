@@ -5,8 +5,14 @@ import useAuth from '@/shared/hooks/useAuth';
 import useAxiosSecure from '@/shared/hooks/useAxiosSecure';
 import useUserRole from '@/shared/hooks/useUserRole';
 import { BeARiderLoader } from '@/shared/ui';
+import usePageMeta from '@/shared/hooks/usePageMeta';
 
 const BeARider = () => {
+    usePageMeta({
+        title: 'Become a Delivery Rider | ZaDex Bangladesh',
+        description: 'Join ZaDex as a delivery rider in Bangladesh. Earn per delivery across your district with flexible dispatch.',
+        path: '/rider',
+    });
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
