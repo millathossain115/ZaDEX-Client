@@ -73,10 +73,10 @@ const RiderCompleted = () => {
             <div className="space-y-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <h1 className="text-2xl font-extrabold text-gray-900">Completed</h1>
+                        <h1 className="text-2xl font-semibold text-gray-900">Completed</h1>
                         <p className="mt-1 text-sm text-gray-500">Delivered parcels and completed rider earnings.</p>
                     </div>
-                    <div className="w-fit rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-black uppercase tracking-[0.16em] text-gray-500">
+                    <div className="w-fit rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-medium text-gray-600 tabular-nums">
                         {completedTasks.length} delivered
                     </div>
                 </div>
@@ -132,10 +132,10 @@ const RiderCompleted = () => {
 
                         <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
                             <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
-                                <p className="text-xs font-black uppercase tracking-[0.16em] text-gray-400">Delivery records</p>
+                                <p className="text-xs font-medium text-gray-500">Delivery records</p>
                                 <p className="text-xs font-semibold text-gray-500">{filteredTasks.length} of {completedTasks.length} shown</p>
                             </div>
-                            <div className="hidden grid-cols-[1.2fr_1.3fr_1fr_0.9fr_0.9fr_0.8fr_0.8fr] gap-3 bg-gray-50 px-4 py-3 text-[11px] font-black uppercase tracking-[0.16em] text-gray-400 lg:grid">
+                            <div className="hidden grid-cols-[1.2fr_1.3fr_1fr_0.9fr_0.9fr_0.8fr_0.8fr] gap-3 bg-gray-50 px-4 py-3 text-xs font-medium text-gray-500 lg:grid">
                                 <div>Parcel</div>
                                 <div>Route</div>
                                 <div>Receiver</div>
@@ -161,8 +161,8 @@ const RiderCompleted = () => {
                                             <DataCell label="Delivered" value={formatDate(parcel.deliveredAt || parcel.updatedAt || parcel.pickupDate)} />
                                             <DataCell label="Parcel ID" value={parcel._id?.slice(-6) || 'N/A'} />
                                             <div className="flex items-center justify-between gap-3 lg:block lg:text-right">
-                                                <span className="text-[11px] font-black uppercase tracking-[0.16em] text-gray-400 lg:hidden">Earned</span>
-                                                <p className="text-sm font-black text-emerald-600">{formatCurrency(parcel.riderReward)}</p>
+                                                <span className="text-xs font-medium text-gray-500 lg:hidden">Earned</span>
+                                                <p className="text-sm font-semibold text-emerald-600 tabular-nums">{formatCurrency(parcel.riderReward)}</p>
                                             </div>
                                         </div>
                                         <hr className="border-gray-200" />
@@ -185,15 +185,15 @@ const kpiThemes = {
 
 const KpiCard = ({ label, value, theme = 'emerald' }) => (
     <div className={`rounded-2xl border px-4 py-3 shadow-sm ${kpiThemes[theme]}`}>
-        <p className="text-[11px] font-black uppercase tracking-[0.16em] opacity-75">{label}</p>
-        <p className="mt-1 text-lg font-black">{value}</p>
+        <p className="text-xs font-medium opacity-75">{label}</p>
+        <p className="mt-1 text-lg font-semibold tabular-nums">{value}</p>
     </div>
 );
 
 const DataCell = ({ label, value, strong = false }) => (
     <div className="flex min-w-0 items-center justify-between gap-3 lg:block">
-        <span className="text-[11px] font-black uppercase tracking-[0.16em] text-gray-400 lg:hidden">{label}</span>
-        <p className={`min-w-0 truncate text-sm ${strong ? 'font-black text-gray-900' : 'font-semibold text-gray-700'}`}>{value}</p>
+        <span className="text-xs font-medium text-gray-500 lg:hidden">{label}</span>
+        <p className={`min-w-0 truncate text-sm ${strong ? 'font-semibold text-gray-900 tabular-nums' : 'font-medium text-gray-700'}`}>{value}</p>
     </div>
 );
 

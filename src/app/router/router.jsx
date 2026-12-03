@@ -1,40 +1,57 @@
+import { lazy, Suspense } from "react";
 import { createBrowserRouter } from "react-router-dom";
 import AuthLayout from "@/app/layouts/AuthLayout";
 import DashboardLayout from "@/app/layouts/DashboardLayout";
 import RootLayout from "@/app/layouts/RootLayout";
-import AddParcel from "@/features/parcels/pages/AddParcel";
-import Login from "@/features/auth/pages/Login";
-import Register from "@/features/auth/pages/Register";
-import BeARider from "@/features/rider/pages/BeARider";
-import ActiveRider from "@/features/dashboard/pages/ActiveRider";
-import AdminStatistics from "@/features/dashboard/pages/AdminStatistics";
-import AllParcels from "@/features/dashboard/pages/AllParcels";
-import AssignParcels from "@/features/dashboard/pages/AssignParcels";
-import Balance from "@/features/dashboard/pages/Balance";
-import DashboardIndex from "@/features/dashboard/pages/DashboardIndex";
-import ManageUsers from "@/features/dashboard/pages/ManageUsers";
-import ManageRiders from "@/features/dashboard/pages/ManageRiders";
-import AdminPaymentLogs from "@/features/dashboard/pages/AdminPaymentLogs";
-import MyProfile from "@/features/dashboard/pages/MyProfile";
-import Payment from "@/features/dashboard/pages/Payment/Payment";
-import PaymentHistory from "@/features/dashboard/pages/Payment/PaymentHistory";
-import PendingRider from "@/features/dashboard/pages/PendingRider";
-import RiderCompleted from "@/features/dashboard/pages/RiderCompleted";
-import RiderDeliveryList from "@/features/dashboard/pages/RiderDeliveryList";
-import RiderEarnings from "@/features/dashboard/pages/RiderEarnings";
-import RiderMyReviews from "@/features/dashboard/pages/RiderMyReviews";
-import RiderOverview from "@/features/dashboard/pages/RiderOverview";
-import RiderOngoingTasks from "@/features/dashboard/pages/RiderOngoingTasks";
-import RiderReviews from "@/features/dashboard/pages/RiderReviews";
-import Trackparcel from "@/features/dashboard/pages/Trackparcel";
-import ViewParcel from "@/features/dashboard/pages/ViewParcel";
-import ErrorPage from "@/features/error/pages/ErrorPage";
-import AboutUs from "@/features/home/components/AboutUs";
-import Coverage from "@/features/home/components/Coverage";
-import Home from "@/features/home/pages/Home";
-import PricingCalculator from "@/features/home/components/PricingCalculator";
 import AdminRoute from "./AdminRoute";
 import PrivateRoute from "./PrivateRoute";
+
+const Home = lazy(() => import("@/features/home/pages/Home"));
+const Coverage = lazy(() => import("@/features/home/components/Coverage"));
+const PricingCalculator = lazy(() => import("@/features/home/components/PricingCalculator"));
+const AboutUs = lazy(() => import("@/features/home/components/AboutUs"));
+const BeARider = lazy(() => import("@/features/rider/pages/BeARider"));
+const AddParcel = lazy(() => import("@/features/parcels/pages/AddParcel"));
+
+const Login = lazy(() => import("@/features/auth/pages/Login"));
+const Register = lazy(() => import("@/features/auth/pages/Register"));
+
+const DashboardIndex = lazy(() => import("@/features/dashboard/pages/DashboardIndex"));
+const MyProfile = lazy(() => import("@/features/dashboard/pages/MyProfile"));
+const Payment = lazy(() => import("@/features/dashboard/pages/Payment/Payment"));
+const PaymentHistory = lazy(() => import("@/features/dashboard/pages/Payment/PaymentHistory"));
+const Balance = lazy(() => import("@/features/dashboard/pages/Balance"));
+const ViewParcel = lazy(() => import("@/features/dashboard/pages/ViewParcel"));
+const Trackparcel = lazy(() => import("@/features/dashboard/pages/Trackparcel"));
+const RiderOverview = lazy(() => import("@/features/dashboard/pages/RiderOverview"));
+const RiderDeliveryList = lazy(() => import("@/features/dashboard/pages/RiderDeliveryList"));
+const RiderOngoingTasks = lazy(() => import("@/features/dashboard/pages/RiderOngoingTasks"));
+const RiderCompleted = lazy(() => import("@/features/dashboard/pages/RiderCompleted"));
+const RiderEarnings = lazy(() => import("@/features/dashboard/pages/RiderEarnings"));
+const RiderMyReviews = lazy(() => import("@/features/dashboard/pages/RiderMyReviews"));
+
+const AdminStatistics = lazy(() => import("@/features/dashboard/pages/AdminStatistics"));
+const AllParcels = lazy(() => import("@/features/dashboard/pages/AllParcels"));
+const AssignParcels = lazy(() => import("@/features/dashboard/pages/AssignParcels"));
+const AdminPaymentLogs = lazy(() => import("@/features/dashboard/pages/AdminPaymentLogs"));
+const ManageRiders = lazy(() => import("@/features/dashboard/pages/ManageRiders"));
+const RiderReviews = lazy(() => import("@/features/dashboard/pages/RiderReviews"));
+const PendingRider = lazy(() => import("@/features/dashboard/pages/PendingRider"));
+const ActiveRider = lazy(() => import("@/features/dashboard/pages/ActiveRider"));
+const ManageUsers = lazy(() => import("@/features/dashboard/pages/ManageUsers"));
+const ErrorPage = lazy(() => import("@/features/error/pages/ErrorPage"));
+
+const withSuspense = (element) => (
+    <Suspense
+        fallback={
+            <div className="min-h-[50vh] flex items-center justify-center">
+                <div className="w-6 h-6 border-2 border-gray-200 border-t-[#03373D] rounded-full animate-spin" />
+            </div>
+        }
+    >
+        {element}
+    </Suspense>
+);
 
 export const router = createBrowserRouter([
     {
@@ -44,32 +61,32 @@ export const router = createBrowserRouter([
         children: [
             {
                 index: true,
-                Component: Home,
+                element: withSuspense(<Home />),
                 handle: { title: "Home" }
             },
             {
                 path: "coverage",
-                Component: Coverage,
+                element: withSuspense(<Coverage />),
                 handle: { title: "Coverage" }
             },
             {
                 path: "pricing",
-                Component: PricingCalculator,
+                element: withSuspense(<PricingCalculator />),
                 handle: { title: "Pricing" }
             },
             {
                 path: "about",
-                Component: AboutUs,
+                element: withSuspense(<AboutUs />),
                 handle: { title: "About Us" }
             },
             {
                 path: "rider",
-                element: <PrivateRoute><BeARider /></PrivateRoute>,
+                element: withSuspense(<PrivateRoute><BeARider /></PrivateRoute>),
                 handle: { title: "Become a Rider" }
             },
             {
                 path: "add-parcel",
-                element: <PrivateRoute><AddParcel /></PrivateRoute>,
+                element: withSuspense(<PrivateRoute><AddParcel /></PrivateRoute>),
                 handle: { title: "Add Parcel" }
             }
         ]
@@ -79,119 +96,117 @@ export const router = createBrowserRouter([
         element: <DashboardLayout />,
         handle: { title: "Dashboard" },
         children: [
-            // Default index — resolved dynamically by DashboardLayout based on role
-            // Admin lands on AdminStatistics, User lands on MyParcels
             {
                 index: true,
-                element: <DashboardIndex />,
+                element: withSuspense(<DashboardIndex />),
                 handle: { title: "Dashboard" }
             },
             {
                 path: "profile",
-                element: <MyProfile />,
+                element: withSuspense(<MyProfile />),
                 handle: { title: "My Profile" }
             },
             {
                 path: "payment/:id",
-                element: <Payment />,
+                element: withSuspense(<Payment />),
                 handle: { title: "Payment" }
             },
             {
                 path: "payment-history",
-                element: <PaymentHistory />,
+                element: withSuspense(<PaymentHistory />),
                 handle: { title: "Payment History" }
             },
             {
                 path: "balance",
-                element: <Balance />,
+                element: withSuspense(<Balance />),
                 handle: { title: "My Balance" }
             },
             {
                 path: "view/:id",
-                element: <ViewParcel />,
+                element: withSuspense(<ViewParcel />),
                 handle: { title: "View Parcel" }
             },
             {
                 path: "track",
-                element: <Trackparcel />,
+                element: withSuspense(<Trackparcel />),
                 handle: { title: "Track Parcel" }
             },
             {
                 path: "rider-overview",
-                element: <RiderOverview />,
+                element: withSuspense(<RiderOverview />),
                 handle: { title: "Rider Overview" }
             },
             {
                 path: "delivery-list",
-                element: <RiderDeliveryList />,
+                element: withSuspense(<RiderDeliveryList />),
                 handle: { title: "Delivery List" }
             },
             {
                 path: "ongoing-tasks",
-                element: <RiderOngoingTasks />,
+                element: withSuspense(<RiderOngoingTasks />),
                 handle: { title: "Ongoing Tasks" }
             },
             {
                 path: "completed",
-                element: <RiderCompleted />,
+                element: withSuspense(<RiderCompleted />),
                 handle: { title: "Completed Deliveries" }
             },
             {
                 path: "earnings",
-                element: <RiderEarnings />,
+                element: withSuspense(<RiderEarnings />),
                 handle: { title: "Rider Earnings" }
             },
             {
                 path: "my-reviews",
-                element: <RiderMyReviews />,
+                element: withSuspense(<RiderMyReviews />),
                 handle: { title: "My Reviews" }
             },
 
             // ===== ADMIN-ONLY ROUTES =====
             {
                 path: "statistics",
-                element: <AdminRoute><AdminStatistics /></AdminRoute>,
+                element: withSuspense(<AdminRoute><AdminStatistics /></AdminRoute>),
                 handle: { title: "Admin Statistics" }
             },
             {
                 path: "all-parcels",
-                element: <AdminRoute><AllParcels /></AdminRoute>,
+                element: withSuspense(<AdminRoute><AllParcels /></AdminRoute>),
                 handle: { title: "All Parcels" }
             },
             {
                 path: "assign-parcels",
-                element: <AdminRoute><AssignParcels /></AdminRoute>,
+                element: withSuspense(<AdminRoute><AssignParcels /></AdminRoute>),
                 handle: { title: "Assign Parcels" }
             },
             {
                 path: "payment-logs",
-                element: <AdminRoute><AdminPaymentLogs /></AdminRoute>,
+                element: withSuspense(<AdminRoute><AdminPaymentLogs /></AdminRoute>),
                 handle: { title: "Payment Logs" }
             },
             {
                 path: "manage-riders",
-                element: <AdminRoute><ManageRiders /></AdminRoute>,
+                element: withSuspense(<AdminRoute><ManageRiders /></AdminRoute>),
                 handle: { title: "Manage Riders" }
             },
             {
                 path: "rider-reviews",
-                element: <AdminRoute><RiderReviews /></AdminRoute>,
+                element: withSuspense(<AdminRoute><RiderReviews /></AdminRoute>),
                 handle: { title: "Rider Reviews" }
             },
             // Legacy routes (still protected)
             {
                 path: "pending-rider",
-                element: <AdminRoute><PendingRider /></AdminRoute>,
+                element: withSuspense(<AdminRoute><PendingRider /></AdminRoute>),
                 handle: { title: "Pending Riders" }
             },
             {
                 path: "active-rider",
-                element: <AdminRoute><ActiveRider /></AdminRoute>,
+                element: withSuspense(<AdminRoute><ActiveRider /></AdminRoute>),
                 handle: { title: "Active Riders" }
             },
             {
                 path: "manage-users",
-                element: <AdminRoute><ManageUsers /></AdminRoute>,
+                element: withSuspense(<AdminRoute><ManageUsers /></AdminRoute>),
                 handle: { title: "Manage Users" }
             }
         ]
@@ -203,19 +218,19 @@ export const router = createBrowserRouter([
         children: [
             {
                 path: "login",
-                Component: Login,
+                element: withSuspense(<Login />),
                 handle: { title: "Login" }
             },
             {
                 path: "register",
-                Component: Register,
+                element: withSuspense(<Register />),
                 handle: { title: "Register" }
             }
         ]
     },
     {
         path: "*",
-        Component: ErrorPage,
+        element: withSuspense(<ErrorPage />),
         handle: { title: "Page Not Found" }
     }
 ]);

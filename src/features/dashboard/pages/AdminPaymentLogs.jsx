@@ -143,7 +143,7 @@ const AdminPaymentLogs = () => {
         
         return (
             <div className="flex flex-col gap-1 items-start">
-                <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border ${ui.colorClass}`}>
+                <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border ${ui.colorClass}`}>
                     {ui.label}
                 </span>
                 {accNumber && (
@@ -161,7 +161,7 @@ const AdminPaymentLogs = () => {
         <div className="space-y-6">
             {/* Page Header */}
             <div>
-                <h1 className="text-3xl font-extrabold text-gray-900">Payment Logs</h1>
+                <h1 className="text-2xl md:text-3xl font-semibold text-gray-900">Payment Logs</h1>
                 <p className="text-gray-500 mt-1">Review all successful transactions across the platform.</p>
             </div>
 
@@ -173,7 +173,7 @@ const AdminPaymentLogs = () => {
 
             {/* Search Controls (Above table) */}
             <div className="flex flex-col gap-3 rounded-2xl border border-gray-100 bg-white p-3 shadow-sm lg:flex-row lg:items-center lg:justify-between">
-                <div className="relative w-full border-2 border-gray-100 rounded-xl bg-white focus-within:border-[#03373D]/30 focus-within:ring-4 focus-within:ring-[#03373D]/10 transition-all lg:max-w-md">
+                <div className="relative w-full border border-gray-200 rounded-xl bg-white focus-within:border-[#03373D] focus-within:ring-2 focus-within:ring-[#03373D]/20 transition-colors duration-150 lg:max-w-md">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                         <svg className="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -231,7 +231,7 @@ const AdminPaymentLogs = () => {
                 </div>
             ) : (
                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                    <div className="hidden lg:grid grid-cols-7 gap-4 px-8 py-5 bg-gray-50 border-b border-gray-100 text-xs font-bold text-gray-500 uppercase tracking-wider">
+                    <div className="hidden lg:grid grid-cols-7 gap-4 px-8 py-4 bg-gray-50 border-b border-gray-200 text-xs font-medium text-gray-500">
                         <div className="col-span-2">Sender & Parcel</div>
                         <div>Receiver</div>
                         <div>Date</div>
@@ -277,7 +277,7 @@ const AdminPaymentLogs = () => {
                                 </div>
                                 
                                 <div>
-                                    <p className="text-base font-extrabold text-gray-900">৳{payment.totalCost || payment.price}</p>
+                                    <p className="text-base font-semibold text-gray-900 tabular-nums">৳{payment.totalCost || payment.price}</p>
                                 </div>
                                 
                                 <div className="flex lg:justify-end">
@@ -295,7 +295,7 @@ const AdminPaymentLogs = () => {
 };
 
 const cardThemes = {
-    primary: 'bg-linear-to-br from-[#03373D] to-[#025a63] text-white border-transparent shadow-xl shadow-[#03373D]/15 hover:shadow-[#03373D]/25',
+    primary: 'bg-[#03373D] text-white border-transparent',
     emerald: 'bg-white text-gray-900 border-emerald-100 hover:border-emerald-200 hover:shadow-emerald-100',
     blue: 'bg-white text-gray-900 border-blue-100 hover:border-blue-200 hover:shadow-blue-100',
     amber: 'bg-white text-gray-900 border-amber-100 hover:border-amber-200 hover:shadow-amber-100',
@@ -309,13 +309,13 @@ const iconThemes = {
 };
 
 const KpiCard = ({ card }) => (
-    <div className={`rounded-2xl border p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-xl ${cardThemes[card.theme]}`}>
+    <div className={`rounded-2xl border p-5 shadow-xs ${cardThemes[card.theme]}`}>
         <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-                <p className={`text-[10px] font-black uppercase tracking-widest ${card.theme === 'primary' ? 'text-white/60' : 'text-gray-400'}`}>
+                <p className={`text-xs font-medium ${card.theme === 'primary' ? 'text-white/75' : 'text-gray-500'}`}>
                     {card.label}
                 </p>
-                <h2 className="mt-2 min-w-0 truncate text-3xl font-extrabold leading-tight">
+                <h2 className="mt-2 min-w-0 truncate text-3xl font-semibold leading-tight tabular-nums">
                     {card.textValue ? (
                         card.value
                     ) : (

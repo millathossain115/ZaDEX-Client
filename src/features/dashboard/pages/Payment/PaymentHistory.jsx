@@ -120,7 +120,7 @@ const PaymentHistory = () => {
         
         return (
             <div className="flex flex-col gap-1 items-start">
-                <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border ${ui.colorClass}`}>
+                <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border ${ui.colorClass}`}>
                     {ui.label}
                 </span>
                 {accNumber && (
@@ -134,51 +134,51 @@ const PaymentHistory = () => {
         <div>
             {/* Page Header */}
             <div className="mb-6">
-                <h1 className="text-3xl font-extrabold text-gray-900">Payment History</h1>
+                <h1 className="text-2xl md:text-3xl font-semibold text-gray-900">Payment History</h1>
                 <p className="text-gray-500 mt-1">View all your successful transactions</p>
             </div>
             
             {/* Stats Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                <div className="group bg-linear-to-br from-[#03373D] to-[#025a63] rounded-2xl p-6 text-white shadow-xl transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl hover:shadow-[#03373D]/20">
+                <div className="bg-[#03373D] rounded-2xl p-6 text-white shadow-xs">
                     <div className="flex items-center gap-4">
-                        <div className="w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center transition-all duration-200 group-hover:bg-white/30 group-hover:scale-105">
+                        <div className="w-12 h-12 bg-white/15 rounded-xl flex items-center justify-center">
                             <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                         </div>
                         <div>
-                            <p className="text-white/60 text-sm font-semibold uppercase tracking-wider mb-0.5">Total Paid</p>
-                            <h2 className="text-3xl font-extrabold">৳{formatCurrency(totalPaid)}</h2>
+                            <p className="text-white/75 text-xs font-medium mb-0.5">Total paid</p>
+                            <h2 className="text-3xl font-semibold tabular-nums">৳{formatCurrency(totalPaid)}</h2>
                             <p className="text-xs text-white/60 mt-1">Across paid parcel bookings</p>
                         </div>
                     </div>
                 </div>
 
-                <div className="group bg-white rounded-2xl p-6 border border-gray-100 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-lg hover:shadow-emerald-100/60">
+                <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-xs">
                     <div className="flex items-center gap-4">
-                        <div className="w-14 h-14 bg-emerald-50 rounded-2xl flex items-center justify-center transition-all duration-200 group-hover:bg-emerald-100 group-hover:scale-105">
+                        <div className="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center">
                             <svg className="w-7 h-7 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                         </div>
                         <div>
-                            <p className="text-gray-400 text-sm font-semibold uppercase tracking-wider mb-0.5">Paid Transactions</p>
-                            <h2 className="text-3xl font-extrabold text-gray-900">{payments.length}</h2>
+                            <p className="text-gray-500 text-xs font-medium mb-0.5">Paid transactions</p>
+                            <h2 className="text-3xl font-semibold text-gray-900 tabular-nums">{payments.length}</h2>
                             <p className="text-xs text-gray-400 mt-1">Successful payment records</p>
                         </div>
                     </div>
                 </div>
 
-                <div className="group bg-white rounded-2xl p-6 border border-gray-100 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg hover:shadow-blue-100/60">
+                <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-xs">
                     <div className="flex items-center gap-4">
-                        <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center transition-all duration-200 group-hover:bg-blue-100 group-hover:scale-105">
+                        <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center">
                             <svg className="w-7 h-7 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                             </svg>
                         </div>
                         <div>
-                            <p className="text-gray-400 text-sm font-semibold uppercase tracking-wider mb-0.5">Latest Payment</p>
+                            <p className="text-gray-500 text-xs font-medium mb-0.5">Latest payment</p>
                             <h2 className="text-3xl font-extrabold text-gray-900">
                                 ৳{formatCurrency(latestPayment ? getPaymentAmount(latestPayment) : 0)}
                             </h2>
@@ -200,7 +200,7 @@ const PaymentHistory = () => {
                 </div>
             ) : (
                 <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-                    <div className="hidden xl:grid grid-cols-8 gap-x-5 gap-y-4 px-8 py-5 bg-gray-50 border-b border-gray-100 text-xs font-bold text-gray-500 uppercase tracking-wider">
+                    <div className="hidden xl:grid grid-cols-8 gap-x-5 gap-y-4 px-8 py-4 bg-gray-50 border-b border-gray-200 text-xs font-medium text-gray-500">
                         <div>Transaction Details</div>
                         <div>Transaction ID</div>
                         <div>Receiver</div>
@@ -214,7 +214,7 @@ const PaymentHistory = () => {
                     <div>
                         {payments.map((payment, index) => (
                             <div key={payment._id}>
-                            <div className="grid grid-cols-1 xl:grid-cols-8 gap-x-5 gap-y-4 px-8 py-6 items-center transition-all duration-200 hover:bg-[#03373D]/5 hover:shadow-sm">
+                            <div className="grid grid-cols-1 xl:grid-cols-8 gap-x-5 gap-y-4 px-6 xl:px-8 py-5 items-center transition-colors duration-150 hover:bg-gray-50">
                                 <div>
                                     <p className="font-bold text-gray-900 mb-1">{payment.parcelName || payment.name || 'Parcel Booking'}</p>
                                     <p className="text-xs font-mono text-gray-400 truncate pr-4">Parcel: {payment._id}</p>
@@ -252,7 +252,7 @@ const PaymentHistory = () => {
                                 </div>
                                 
                                 <div>
-                                    <p className="text-base font-extrabold text-gray-900">৳{formatCurrency(getPaymentAmount(payment))}</p>
+                                    <p className="text-base font-semibold text-gray-900 tabular-nums">৳{formatCurrency(getPaymentAmount(payment))}</p>
                                 </div>
                                 
                                 <div>

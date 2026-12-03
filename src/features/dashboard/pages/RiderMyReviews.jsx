@@ -23,15 +23,15 @@ const RiderMyReviews = () => {
         <RiderAccessGate>
             <div className="space-y-8">
                 <div>
-                    <h1 className="text-3xl font-extrabold text-gray-900">My Reviews</h1>
+                    <h1 className="text-2xl md:text-3xl font-semibold text-gray-900">My Reviews</h1>
                     <p className="text-gray-500 mt-1">A simple view of your delivery reputation and recent customer feedback.</p>
                 </div>
 
-                <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-3xl border border-amber-100 p-6">
-                    <p className="text-xs font-black uppercase tracking-[0.22em] text-amber-600">Reputation</p>
+                <div className="bg-amber-50/60 rounded-2xl border border-amber-200 p-6">
+                    <p className="text-xs font-medium text-amber-700">Reputation</p>
                     <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mt-4">
                         <div>
-                            <p className="text-5xl font-black text-gray-900">{stats.averageRating}</p>
+                            <p className="text-4xl font-semibold text-gray-900 tabular-nums">{stats.averageRating}</p>
                             <p className="text-sm text-gray-500 mt-2">Average rider score generated from completed delivery performance.</p>
                         </div>
                         <div className="text-sm text-gray-600">

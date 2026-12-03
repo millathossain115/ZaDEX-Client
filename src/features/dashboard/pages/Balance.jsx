@@ -260,26 +260,26 @@ const Balance = () => {
             <div className="space-y-4">
                 {/* Header */}
                 <div>
-                    <h1 className="text-2xl font-extrabold text-gray-900 tracking-tight">My Balance</h1>
+                    <h1 className="text-2xl font-semibold text-gray-900 tracking-tight">My Balance</h1>
                     <p className="text-sm text-gray-500 mt-0.5">Manage earnings, withdrawals, and payment methods.</p>
                 </div>
 
                 {/* Balance Overview Card */}
-                <div className="bg-gradient-to-br from-[#03373D] to-[#025a63] rounded-xl p-5 text-white shadow-sm">
+                <div className="bg-[#03373D] rounded-xl p-5 text-white shadow-xs">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div>
-                            <p className="text-xs font-bold text-white/70 uppercase tracking-widest">Current Balance</p>
-                            <p className="text-4xl font-black mt-1 leading-none">৳{balance.toFixed(2)}</p>
+                            <p className="text-xs font-medium text-white/75">Current balance</p>
+                            <p className="text-3xl sm:text-4xl font-semibold mt-1 leading-none tabular-nums">৳{balance.toFixed(2)}</p>
                             <p className="text-xs text-white/60 mt-2">Available for withdrawal</p>
                         </div>
                         <div className="grid grid-cols-2 gap-2 md:min-w-[300px]">
                             <div className="bg-white/15 rounded-lg p-3">
-                                <p className="text-[10px] font-bold uppercase tracking-widest text-white/65">This Month</p>
-                                <p className="text-xl font-black mt-1">৳{thisMonthCredits.toFixed(2)}</p>
+                                <p className="text-xs font-medium text-white/70">This month</p>
+                                <p className="text-xl font-semibold mt-1 tabular-nums">৳{thisMonthCredits.toFixed(2)}</p>
                             </div>
                             <div className="bg-white/15 rounded-lg p-3">
-                                <p className="text-[10px] font-bold uppercase tracking-widest text-white/65">Withdrawn</p>
-                                <p className="text-xl font-black mt-1">৳{totalWithdrawn.toFixed(2)}</p>
+                                <p className="text-xs font-medium text-white/70">Withdrawn</p>
+                                <p className="text-xl font-semibold mt-1 tabular-nums">৳{totalWithdrawn.toFixed(2)}</p>
                             </div>
                         </div>
                     </div>
@@ -293,13 +293,13 @@ const Balance = () => {
                             <h2 className="text-base font-bold text-gray-900 mb-4">Withdraw Funds</h2>
                             <form onSubmit={handleWithdrawSubmit} className="space-y-4">
                                 <div>
-                                    <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Amount to Withdraw (৳)</label>
+                                    <label className="block text-xs font-medium text-gray-600 mb-1.5">Amount to withdraw (৳)</label>
                                     <input
                                         type="number"
                                         value={withdrawAmount}
                                         onChange={(e) => setWithdrawAmount(e.target.value)}
                                         placeholder="Enter amount"
-                                        className="w-full px-3 py-2.5 rounded-lg border border-gray-200 bg-gray-50 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#03373D]/20 focus:border-[#03373D] transition-all"
+                                        className="w-full px-3 py-2.5 rounded-lg border border-gray-200 bg-gray-50 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#03373D]/20 focus:border-[#03373D] transition-colors duration-150"
                                         min={MIN_WITHDRAWAL}
                                         max={balance}
                                         step="0.01"
@@ -311,12 +311,12 @@ const Balance = () => {
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Payment Method</label>
+                                    <label className="block text-xs font-medium text-gray-600 mb-1.5">Payment method</label>
                                     {paymentMethods.length > 0 ? (
                                         <select
                                             value={selectedMethod}
                                             onChange={(e) => setSelectedMethod(e.target.value)}
-                                            className="w-full px-3 py-2.5 rounded-lg border border-gray-200 bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#03373D]/20 focus:border-[#03373D] transition-all cursor-pointer"
+                                            className="w-full px-3 py-2.5 rounded-lg border border-gray-200 bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#03373D]/20 focus:border-[#03373D] transition-colors duration-150 cursor-pointer"
                                         >
                                             {paymentMethods.map(method => (
                                                 <option key={method.id} value={method.id}>
@@ -332,7 +332,7 @@ const Balance = () => {
                                 <button
                                     type="submit"
                                     disabled={!withdrawAmount || parseFloat(withdrawAmount) < MIN_WITHDRAWAL || paymentMethods.length === 0}
-                                    className="w-full py-3 bg-[#03373D] text-white text-xs font-black uppercase tracking-widest rounded-lg shadow-md hover:bg-[#025a63] active:scale-[0.98] transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                                    className="w-full py-3 bg-[#03373D] text-white text-sm font-semibold rounded-lg hover:bg-[#025a63] active:scale-[0.99] transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                                 >
                                     Request Withdrawal
                                 </button>
@@ -359,11 +359,11 @@ const Balance = () => {
                             {showAddMethod && (
                                 <form onSubmit={handleAddPaymentMethod} className="mb-4 p-3 bg-gray-50 rounded-lg space-y-3">
                                     <div>
-                                        <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Type</label>
+                                        <label className="block text-xs font-medium text-gray-600 mb-1.5">Type</label>
                                         <select
                                             value={newMethod.type}
                                             onChange={(e) => setNewMethod({ ...newMethod, type: e.target.value })}
-                                            className="w-full px-3 py-2.5 rounded-lg border border-gray-200 bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#03373D]/20 focus:border-[#03373D] transition-all cursor-pointer"
+                                            className="w-full px-3 py-2.5 rounded-lg border border-gray-200 bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#03373D]/20 focus:border-[#03373D] transition-colors duration-150 cursor-pointer"
                                         >
                                             <option value="bank">Bank Account</option>
                                             <option value="mobile">Mobile Banking</option>
@@ -371,23 +371,23 @@ const Balance = () => {
                                         </select>
                                     </div>
                                     <div>
-                                        <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Name</label>
+                                        <label className="block text-xs font-medium text-gray-600 mb-1.5">Name</label>
                                         <input
                                             type="text"
                                             value={newMethod.name}
                                             onChange={(e) => setNewMethod({ ...newMethod, name: e.target.value })}
                                             placeholder="e.g., DBBL Bank, bKash"
-                                            className="w-full px-3 py-2.5 rounded-lg border border-gray-200 bg-white text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#03373D]/20 focus:border-[#03373D] transition-all"
+                                            className="w-full px-3 py-2.5 rounded-lg border border-gray-200 bg-white text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#03373D]/20 focus:border-[#03373D] transition-colors duration-150"
                                         />
                                     </div>
                                     <div>
-                                        <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Details</label>
+                                        <label className="block text-xs font-medium text-gray-600 mb-1.5">Details</label>
                                         <input
                                             type="text"
                                             value={newMethod.details}
                                             onChange={(e) => setNewMethod({ ...newMethod, details: e.target.value })}
                                             placeholder="e.g., Account number, bKash number"
-                                            className="w-full px-3 py-2.5 rounded-lg border border-gray-200 bg-white text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#03373D]/20 focus:border-[#03373D] transition-all"
+                                            className="w-full px-3 py-2.5 rounded-lg border border-gray-200 bg-white text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#03373D]/20 focus:border-[#03373D] transition-colors duration-150"
                                         />
                                     </div>
                                     <button
@@ -463,8 +463,8 @@ const Balance = () => {
                                                 })}</p>
                                             </div>
                                             <div className={`text-right shrink-0 ml-4 ${transaction.type === 'credit' ? 'text-emerald-600' : 'text-red-600'}`}>
-                                                <p className="font-black text-sm">{transaction.type === 'credit' ? '+' : '-'}৳{Math.abs(transaction.amount).toFixed(2)}</p>
-                                                <p className="text-[10px] uppercase font-bold tracking-wider">{transaction.type === 'credit' ? 'Credit' : 'Debit'}</p>
+                                                <p className="font-semibold text-sm tabular-nums">{transaction.type === 'credit' ? '+' : '-'}৳{Math.abs(transaction.amount).toFixed(2)}</p>
+                                                <p className="text-xs font-medium">{transaction.type === 'credit' ? 'Credit' : 'Debit'}</p>
                                             </div>
                                         </div>
                                     ))}

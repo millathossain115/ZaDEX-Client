@@ -137,10 +137,10 @@ const AssignParcels = () => {
             {/* Modal */}
             {selectedParcelForModal && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-                    <div className="bg-white rounded-2xl w-full max-w-xl max-h-[86vh] flex flex-col shadow-2xl animate-[fadeInUp_0.2s_ease-out] overflow-hidden">
+                    <div className="bg-white rounded-2xl w-full max-w-xl max-h-[86vh] flex flex-col shadow-xl border border-gray-200 overflow-hidden">
                         <div className="px-4 py-3 border-b border-gray-100 flex justify-between items-center bg-gray-50">
                             <div className="min-w-0">
-                                <h2 className="text-lg font-extrabold text-gray-900">Select rider</h2>
+                                <h2 className="text-lg font-semibold text-gray-900">Select rider</h2>
                                 <p className="text-xs text-gray-500 mt-0.5 truncate">Assigning <span className="font-bold text-gray-800">{selectedParcelForModal.parcelName || 'Unnamed Parcel'}</span></p>
                             </div>
                             <button onClick={() => setSelectedParcelForModal(null)} className="p-2 hover:bg-gray-200 bg-white border border-gray-200 rounded-lg transition cursor-pointer">
@@ -227,7 +227,7 @@ const AssignParcels = () => {
 
             {/* Toast */}
             {toast.show && (
-                <div className={`fixed top-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-xl shadow-2xl border animate-[fadeInUp_0.3s_ease-out] ${
+                <div className={`fixed top-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-xl shadow-lg border ${
                     toast.type === 'success'
                         ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                         : 'bg-red-50 text-red-700 border-red-200'
@@ -248,7 +248,7 @@ const AssignParcels = () => {
             {/* Page Header */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <h1 className="text-2xl font-extrabold text-gray-900 tracking-tight">Assign Parcels</h1>
+                    <h1 className="text-2xl font-semibold text-gray-900 tracking-tight">Assign Parcels</h1>
                     <p className="text-sm text-gray-500 mt-0.5">Review sender and receiver details, then dispatch to a rider.</p>
                 </div>
                 <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
@@ -259,8 +259,8 @@ const AssignParcels = () => {
                             </svg>
                         </div>
                         <div>
-                            <p className="text-base font-extrabold text-gray-900 leading-none">{parcels.length}</p>
-                            <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">Unassigned</p>
+                            <p className="text-base font-semibold text-gray-900 leading-none tabular-nums">{parcels.length}</p>
+                            <p className="text-xs text-gray-500 font-medium">Unassigned</p>
                         </div>
                     </div>
                     <div className="bg-white border border-emerald-100 rounded-xl px-3 py-2 flex items-center gap-2 shadow-sm">
@@ -270,8 +270,8 @@ const AssignParcels = () => {
                             </svg>
                         </div>
                         <div>
-                            <p className="text-base font-extrabold text-gray-900 leading-none">{riders.length}</p>
-                            <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">Riders</p>
+                            <p className="text-base font-semibold text-gray-900 leading-none tabular-nums">{riders.length}</p>
+                            <p className="text-xs text-gray-500 font-medium">Riders</p>
                         </div>
                     </div>
                 </div>
@@ -318,7 +318,7 @@ const AssignParcels = () => {
                         <svg className="w-4 h-4 text-[#03373D] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                         </svg>
-                        <p className="text-xs font-black uppercase tracking-widest text-gray-500 truncate">Dispatch queue</p>
+                        <p className="text-xs font-medium text-gray-500 truncate">Dispatch queue</p>
                     </div>
                     <p className="text-xs text-gray-400 hidden sm:block">{filteredParcels.length} of {parcels.length} waiting for assignment</p>
                 </div>
@@ -359,7 +359,7 @@ const AssignParcels = () => {
                                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                                         {/* Sender Column */}
                                         <div className="bg-gray-50 border border-gray-100 rounded-lg p-2.5">
-                                            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1">
+                                            <p className="text-xs font-medium text-gray-500 mb-1 flex items-center gap-1">
                                                 <svg className="w-3 h-3 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
                                                 Pickup
                                             </p>
@@ -371,7 +371,7 @@ const AssignParcels = () => {
                                         
                                         {/* Receiver Column */}
                                         <div className="bg-gray-50 border border-gray-100 rounded-lg p-2.5">
-                                            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1">
+                                            <p className="text-xs font-medium text-gray-500 mb-1 flex items-center gap-1">
                                                 <svg className="w-3 h-3 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
                                                 Delivery
                                             </p>

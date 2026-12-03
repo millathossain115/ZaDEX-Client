@@ -151,8 +151,8 @@ const MyProfile = () => {
         }
     };
 
-    const inputClass = "w-full px-3 py-2.5 rounded-lg border border-gray-200 bg-gray-50/70 text-gray-800 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#03373D]/20 focus:border-[#03373D] transition-all duration-200";
-    const labelClass = "block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1";
+    const inputClass = "w-full px-3 py-2.5 rounded-lg border border-gray-200 bg-gray-50/70 text-gray-800 placeholder-gray-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#03373D]/20 focus:border-[#03373D] transition-colors duration-150";
+    const labelClass = "block text-xs font-medium text-gray-500 mb-1";
 
     if (authLoading || isProfileLoading) {
         return <MyProfileLoader />;
@@ -163,13 +163,13 @@ const MyProfile = () => {
             {/* Page Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-extrabold text-gray-900 tracking-tight">My Profile</h1>
+                    <h1 className="text-2xl font-semibold text-gray-900 tracking-tight">My Profile</h1>
                     <p className="text-sm text-gray-500 mt-0.5">Manage account, contact, and address details.</p>
                 </div>
                 {!isEditing ? (
                     <button
                         onClick={() => setIsEditing(true)}
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#03373D] text-white font-semibold text-sm rounded-lg hover:bg-[#025a63] transition-all duration-200 shadow-md shadow-[#03373D]/15 cursor-pointer"
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#03373D] text-white font-semibold text-sm rounded-lg hover:bg-[#025a63] transition-colors duration-150 cursor-pointer"
                     >
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
@@ -187,10 +187,10 @@ const MyProfile = () => {
                         <button
                             onClick={handleSave}
                             disabled={isSaving}
-                            className={`flex items-center gap-2 px-4 py-2 text-white font-semibold text-sm rounded-lg transition-all duration-200 shadow-md cursor-pointer ${
+                            className={`flex items-center gap-2 px-4 py-2 text-white font-semibold text-sm rounded-lg transition-colors duration-150 cursor-pointer ${
                                 isSaving
                                     ? 'bg-[#03373D]/60 cursor-not-allowed shadow-none'
-                                    : 'bg-[#03373D] hover:bg-[#025a63] shadow-[#03373D]/15'
+                                    : 'bg-[#03373D] hover:bg-[#025a63]'
                             }`}
                         >
                             {isSaving ? (
@@ -243,11 +243,11 @@ const MyProfile = () => {
                 {/* Left Column - Profile Photo */}
                 <div>
                     <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4">
-                        <h3 className="text-xs font-black text-gray-400 uppercase tracking-widest mb-3">Profile Photo</h3>
+                        <h3 className="text-xs font-medium text-gray-500 mb-3">Profile photo</h3>
 
                         {/* Avatar */}
                         <div className="flex flex-col items-center">
-                            <div className="w-24 h-24 rounded-2xl bg-[#03373D] flex items-center justify-center text-white font-bold text-4xl overflow-hidden shadow-lg shadow-[#03373D]/15 mb-3">
+                            <div className="w-24 h-24 rounded-2xl bg-[#03373D] flex items-center justify-center text-white font-semibold text-3xl overflow-hidden mb-3">
                                 {photoPreview ? (
                                     <img
                                         src={photoPreview}
@@ -273,7 +273,7 @@ const MyProfile = () => {
                                                 setPhotoPreview(URL.createObjectURL(file));
                                             }
                                         }}
-                                        className={`${inputClass} py-2! bg-white cursor-pointer file:cursor-pointer file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 transition-all`}
+                                        className={`${inputClass} py-2! bg-white cursor-pointer file:cursor-pointer file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100`}
                                     />
                                     <p className="text-[11px] text-gray-400 mt-1.5 text-center">Choose an image file to update your avatar</p>
                                 </div>

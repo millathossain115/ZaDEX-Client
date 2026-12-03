@@ -68,7 +68,7 @@ const ManageRiders = () => {
         <div>
             {/* Toast */}
             {toast.show && (
-                <div className={`fixed top-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-xl shadow-2xl border animate-[fadeInUp_0.3s_ease-out] ${
+                <div className={`fixed top-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-xl shadow-lg border ${
                     toast.type === 'success'
                         ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                         : 'bg-red-50 text-red-700 border-red-200'
@@ -79,7 +79,7 @@ const ManageRiders = () => {
 
             {/* Header */}
             <div className="mb-8">
-                <h1 className="text-3xl font-extrabold text-gray-900">Manage Riders</h1>
+                <h1 className="text-2xl md:text-3xl font-semibold text-gray-900">Manage Riders</h1>
                 <p className="text-gray-500 mt-1">Approve applications and track active riders</p>
             </div>
 
@@ -87,9 +87,9 @@ const ManageRiders = () => {
             <div className="flex items-center gap-2 mb-6">
                 <button
                     onClick={() => setTab('pending')}
-                    className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+                    className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors duration-150 cursor-pointer ${
                         tab === 'pending'
-                            ? 'bg-[#03373D] text-white shadow-lg shadow-[#03373D]/20'
+                            ? 'bg-[#03373D] text-white'
                             : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
                     }`}
                 >
@@ -100,9 +100,9 @@ const ManageRiders = () => {
                 </button>
                 <button
                     onClick={() => setTab('active')}
-                    className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+                    className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors duration-150 cursor-pointer ${
                         tab === 'active'
-                            ? 'bg-[#03373D] text-white shadow-lg shadow-[#03373D]/20'
+                            ? 'bg-[#03373D] text-white'
                             : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
                     }`}
                 >
@@ -160,7 +160,7 @@ const ManageRiders = () => {
                                             </button>
                                             <button
                                                 onClick={() => handleApprove(app)}
-                                                className="px-4 py-2 text-sm font-semibold text-white bg-emerald-500 rounded-xl hover:bg-emerald-600 shadow-lg shadow-emerald-500/20 transition cursor-pointer"
+                                                className="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 rounded-xl hover:bg-emerald-700 transition-colors duration-150 cursor-pointer"
                                             >
                                                 Approve
                                             </button>

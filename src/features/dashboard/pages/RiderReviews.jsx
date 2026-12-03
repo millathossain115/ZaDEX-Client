@@ -65,7 +65,7 @@ const RiderReviews = () => {
         <div>
             {/* Header */}
             <div className="mb-8">
-                <h1 className="text-3xl font-extrabold text-gray-900">Rider Reviews & Performance</h1>
+                <h1 className="text-2xl md:text-3xl font-semibold text-gray-900">Rider Reviews &amp; Performance</h1>
                 <p className="text-gray-500 mt-1">Track rider performance and customer feedback</p>
             </div>
 
@@ -104,16 +104,16 @@ const RiderReviews = () => {
                             {/* Stats */}
                             <div className="grid grid-cols-3 gap-3 mb-5">
                                 <div className="bg-blue-50 rounded-xl p-3 text-center">
-                                    <p className="text-lg font-extrabold text-blue-700">{rider.totalAssigned}</p>
-                                    <p className="text-[10px] font-bold text-blue-500 uppercase">Assigned</p>
+                                    <p className="text-lg font-semibold text-blue-700 tabular-nums">{rider.totalAssigned}</p>
+                                    <p className="text-xs font-medium text-blue-600">Assigned</p>
                                 </div>
                                 <div className="bg-emerald-50 rounded-xl p-3 text-center">
-                                    <p className="text-lg font-extrabold text-emerald-700">{rider.totalDelivered}</p>
-                                    <p className="text-[10px] font-bold text-emerald-500 uppercase">Delivered</p>
+                                    <p className="text-lg font-semibold text-emerald-700 tabular-nums">{rider.totalDelivered}</p>
+                                    <p className="text-xs font-medium text-emerald-600">Delivered</p>
                                 </div>
                                 <div className="bg-amber-50 rounded-xl p-3 text-center">
-                                    <p className="text-lg font-extrabold text-amber-700">{rider.totalPending}</p>
-                                    <p className="text-[10px] font-bold text-amber-500 uppercase">Pending</p>
+                                    <p className="text-lg font-semibold text-amber-700 tabular-nums">{rider.totalPending}</p>
+                                    <p className="text-xs font-medium text-amber-600">Pending</p>
                                 </div>
                             </div>
 

@@ -65,10 +65,10 @@ const RiderEarnings = () => {
             <div className="space-y-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <h1 className="text-2xl font-extrabold text-gray-900">My Earnings</h1>
+                        <h1 className="text-2xl font-semibold text-gray-900">My Earnings</h1>
                         <p className="mt-1 text-sm text-gray-500">Track balance, withdrawals, and delivery payment logs.</p>
                     </div>
-                    <div className="w-fit rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-black uppercase tracking-[0.16em] text-gray-500">
+                    <div className="w-fit rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-medium text-gray-600 tabular-nums">
                         {paymentLogs.length} logs
                     </div>
                 </div>
@@ -83,7 +83,7 @@ const RiderEarnings = () => {
                 <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
                     <div className="flex flex-col gap-1 border-b border-gray-100 pb-3 sm:flex-row sm:items-end sm:justify-between">
                         <div>
-                            <h2 className="text-lg font-black text-gray-900">Withdraw Earnings</h2>
+                            <h2 className="text-lg font-semibold text-gray-900">Withdraw Earnings</h2>
                             <p className="text-sm text-gray-500">Minimum ৳{MIN_WITHDRAWAL}. Current balance {formatCurrency(stats.currentBalance)}.</p>
                         </div>
                     </div>
@@ -131,7 +131,7 @@ const RiderEarnings = () => {
                         <button
                             type="submit"
                             disabled={submitting || !withdrawNumber || !withdrawAmount}
-                            className="rounded-xl bg-[#03373D] px-5 py-2.5 text-xs font-black uppercase tracking-[0.16em] text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-emerald-600 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                            className="rounded-xl bg-[#03373D] px-5 py-2.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#025a63] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                         >
                             {submitting ? 'Submitting...' : 'Withdraw'}
                         </button>
@@ -141,7 +141,7 @@ const RiderEarnings = () => {
                 <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
                     <div className="flex flex-col gap-1 border-b border-gray-100 px-4 py-3 sm:flex-row sm:items-end sm:justify-between">
                         <div>
-                            <h2 className="text-lg font-black text-gray-900">Payment Logs</h2>
+                            <h2 className="text-lg font-semibold text-gray-900">Payment Logs</h2>
                             <p className="text-sm text-gray-500">Full-width earnings records from completed deliveries.</p>
                         </div>
                         <p className="text-xs font-semibold text-gray-500">{transactions.length} ledger entries</p>
@@ -154,7 +154,7 @@ const RiderEarnings = () => {
                         </div>
                     ) : (
                         <>
-                            <div className="hidden grid-cols-[0.85fr_1.2fr_1fr_0.85fr_1.25fr_0.75fr_0.75fr_0.75fr] gap-3 bg-gray-50 px-4 py-3 text-[11px] font-black uppercase tracking-[0.16em] text-gray-400 xl:grid">
+                            <div className="hidden grid-cols-[0.85fr_1.2fr_1fr_0.85fr_1.25fr_0.75fr_0.75fr_0.75fr] gap-3 bg-gray-50 px-4 py-3 text-xs font-medium text-gray-500 xl:grid">
                                 <div>Date</div>
                                 <div>Parcel</div>
                                 <div>Receiver</div>
@@ -176,8 +176,8 @@ const RiderEarnings = () => {
                                         <DataCell label="Status" value={log.paymentStatus} />
                                         <DataCell label="Parcel ID" value={`#${log.parcelId || 'N/A'}`} />
                                         <div className="flex items-center justify-between gap-3 xl:block xl:text-right">
-                                            <span className="text-[11px] font-black uppercase tracking-[0.16em] text-gray-400 xl:hidden">Earned</span>
-                                            <p className="text-sm font-black text-emerald-600">{formatCurrency(log.amount)}</p>
+                                            <span className="text-xs font-medium text-gray-500 xl:hidden">Earned</span>
+                                            <p className="text-sm font-semibold text-emerald-600 tabular-nums">{formatCurrency(log.amount)}</p>
                                         </div>
                                     </div>
                                     <hr className="border-gray-200" />
@@ -193,7 +193,7 @@ const RiderEarnings = () => {
 
 const Field = ({ label, children }) => (
     <label className="block">
-        <span className="mb-1.5 block text-xs font-black uppercase tracking-[0.14em] text-gray-500">{label}</span>
+        <span className="mb-1.5 block text-xs font-medium text-gray-600">{label}</span>
         {children}
     </label>
 );
@@ -207,15 +207,15 @@ const moneyThemes = {
 
 const MoneyCard = ({ title, value, theme = 'emerald' }) => (
     <div className={`rounded-2xl border px-4 py-3 shadow-sm ${moneyThemes[theme]}`}>
-        <p className="text-[11px] font-black uppercase tracking-[0.16em] opacity-75">{title}</p>
-        <p className="mt-1 text-xl font-black">{value}</p>
+        <p className="text-xs font-medium opacity-75">{title}</p>
+        <p className="mt-1 text-xl font-semibold tabular-nums">{value}</p>
     </div>
 );
 
 const DataCell = ({ label, value, strong = false }) => (
     <div className="flex min-w-0 items-center justify-between gap-3 xl:block">
-        <span className="text-[11px] font-black uppercase tracking-[0.16em] text-gray-400 xl:hidden">{label}</span>
-        <p className={`min-w-0 truncate text-sm ${strong ? 'font-black text-gray-900' : 'font-semibold text-gray-700'}`}>{value}</p>
+        <span className="text-xs font-medium text-gray-500 xl:hidden">{label}</span>
+        <p className={`min-w-0 truncate text-sm ${strong ? 'font-semibold text-gray-900 tabular-nums' : 'font-medium text-gray-700'}`}>{value}</p>
     </div>
 );
 

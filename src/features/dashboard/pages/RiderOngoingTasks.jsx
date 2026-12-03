@@ -57,10 +57,10 @@ const RiderOngoingTasks = () => {
             <div className="space-y-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <h1 className="text-2xl font-extrabold text-gray-900">Ongoing Tasks</h1>
+                        <h1 className="text-2xl font-semibold text-gray-900">Ongoing Tasks</h1>
                         <p className="mt-1 text-sm text-gray-500">Accepted and in-transit parcels that need your next update.</p>
                     </div>
-                    <div className="w-fit rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-black uppercase tracking-[0.16em] text-gray-500">
+                    <div className="w-fit rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-medium text-gray-600 tabular-nums">
                         {ongoingTasks.length} active
                     </div>
                 </div>
@@ -73,7 +73,7 @@ const RiderOngoingTasks = () => {
                 ) : (
                     <div className="rounded-2xl border border-gray-100 bg-white p-3 shadow-sm">
                         <div className="flex items-center justify-between px-2 pb-3">
-                            <p className="text-xs font-black uppercase tracking-[0.2em] text-gray-500">Active Route Queue</p>
+                            <p className="text-xs font-medium text-gray-500">Active route queue</p>
                             <p className="text-xs font-semibold text-gray-500">Parcel data, progress and next action</p>
                         </div>
 
@@ -101,9 +101,9 @@ const RiderOngoingTasks = () => {
                                 <div key={parcel._id} className="mb-3 rounded-2xl border border-gray-100 bg-white px-4 py-3 transition hover:border-sky-100 hover:bg-sky-50/40 hover:shadow-sm last:mb-0">
                                     <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                                         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 pr-0 sm:flex-nowrap sm:pr-4">
-                                            <span className="shrink-0 text-[11px] font-black uppercase tracking-[0.16em] text-gray-400">Task #{parcel._id?.slice(-6)}</span>
+                                            <span className="shrink-0 text-xs font-medium text-gray-400 tabular-nums">Task #{parcel._id?.slice(-6)}</span>
                                             <span className="hidden text-gray-300 sm:inline">/</span>
-                                            <h2 className="min-w-0 truncate text-sm font-black text-gray-900 sm:max-w-64 lg:max-w-80">{parcel.parcelName || 'Delivery Parcel'}</h2>
+                                            <h2 className="min-w-0 truncate text-sm font-semibold text-gray-900 sm:max-w-64 lg:max-w-80">{parcel.parcelName || 'Delivery Parcel'}</h2>
                                             <span className="hidden text-gray-300 sm:inline">/</span>
                                             <span className="min-w-0 truncate text-xs font-semibold text-gray-500 sm:max-w-48 lg:max-w-64">{parcel.senderName || parcel.name || 'Unknown sender'}</span>
                                         </div>
@@ -130,10 +130,10 @@ const RiderOngoingTasks = () => {
                                                     const active = currentStepIdx === i;
                                                     return (
                                                         <div key={step.key} className="min-w-0">
-                                                            <div className={`h-1.5 rounded-full transition-all ${
+                                                            <div className={`h-1.5 rounded-full transition-colors duration-150 ${
                                                                 done ? 'bg-emerald-400' : active ? 'bg-[#03373D]' : 'bg-gray-200'
                                                             }`} />
-                                                            <p className={`mt-1 truncate text-[10px] font-black uppercase tracking-[0.12em] ${
+                                                            <p className={`mt-1 truncate text-[11px] font-medium ${
                                                                 done ? 'text-emerald-500' : active ? 'text-[#03373D]' : 'text-gray-300'
                                                             }`}>{step.label}</p>
                                                         </div>
@@ -146,7 +146,7 @@ const RiderOngoingTasks = () => {
                                             {parcel.receiverPhone && (
                                                 <a
                                                     href={`tel:${parcel.receiverPhone}`}
-                                                    className="inline-flex items-center justify-center rounded-xl border border-sky-200 px-4 py-2.5 text-xs font-black uppercase tracking-[0.14em] text-sky-700 transition hover:-translate-y-0.5 hover:border-sky-600 hover:bg-sky-600 hover:text-white"
+                                                    className="inline-flex items-center justify-center rounded-xl border border-sky-200 px-4 py-2.5 text-xs font-semibold text-sky-700 transition-colors duration-150 hover:border-sky-600 hover:bg-sky-600 hover:text-white"
                                                 >
                                                     Call Receiver
                                                 </a>
@@ -157,7 +157,7 @@ const RiderOngoingTasks = () => {
                                                 <button
                                                     onClick={() => handleStatusUpdate(parcel)}
                                                     disabled={actingId === parcel._id}
-                                                    className={`rounded-xl px-5 py-2.5 text-xs font-black uppercase tracking-[0.14em] text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${config.btn}`}
+                                                    className={`rounded-xl px-5 py-2.5 text-xs font-semibold text-white transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${config.btn}`}
                                                 >
                                                     {actingId === parcel._id ? 'Updating...' : config.label}
                                                 </button>
@@ -166,7 +166,7 @@ const RiderOngoingTasks = () => {
                                             {/* COD Cash Collection button — only for delivered, unpaid parcels */}
                                             {currentStatus === 'delivered' && parcel.paymentStatus?.toLowerCase() !== 'paid' && (
                                                 parcel.riderCodStatus === 'collected' ? (
-                                                    <div className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-2.5 text-xs font-black uppercase tracking-[0.14em] text-emerald-700">
+                                                    <div className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-2.5 text-xs font-semibold text-emerald-700">
                                                         <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                                         Cash Collected
                                                     </div>
@@ -174,7 +174,7 @@ const RiderOngoingTasks = () => {
                                                     <button
                                                         onClick={() => handleCodCollected(parcel)}
                                                         disabled={actingId === parcel._id + '_cod'}
-                                                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-black uppercase tracking-[0.14em] text-white transition hover:-translate-y-0.5 hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                                                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                                                     >
                                                         <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                                                         {actingId === parcel._id + '_cod' ? 'Marking...' : 'Mark Cash Collected'}
@@ -195,7 +195,7 @@ const RiderOngoingTasks = () => {
 
 const InfoCard = ({ label, value }) => (
     <div className="min-w-0 rounded-xl border border-gray-100 bg-gray-50 px-3 py-2">
-        <p className="text-[11px] font-black uppercase tracking-[0.16em] text-gray-400">{label}</p>
+        <p className="text-xs font-medium text-gray-500">{label}</p>
         <p className="mt-1 line-clamp-2 text-sm font-semibold leading-snug text-gray-900">{value}</p>
     </div>
 );
