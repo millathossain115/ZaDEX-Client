@@ -1,10 +1,11 @@
 import { lazy, Suspense } from "react";
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import AuthLayout from "@/app/layouts/AuthLayout";
 import DashboardLayout from "@/app/layouts/DashboardLayout";
 import RootLayout from "@/app/layouts/RootLayout";
 import AdminRoute from "./AdminRoute";
 import PrivateRoute from "./PrivateRoute";
+import RiderRoute from "./RiderRoute";
 
 const Home = lazy(() => import("@/features/home/pages/Home"));
 const Coverage = lazy(() => import("@/features/home/components/Coverage"));
@@ -15,6 +16,7 @@ const AddParcel = lazy(() => import("@/features/parcels/pages/AddParcel"));
 
 const Login = lazy(() => import("@/features/auth/pages/Login"));
 const Register = lazy(() => import("@/features/auth/pages/Register"));
+const ForgotPassword = lazy(() => import("@/features/auth/pages/ForgotPassword"));
 
 const DashboardIndex = lazy(() => import("@/features/dashboard/pages/DashboardIndex"));
 const MyProfile = lazy(() => import("@/features/dashboard/pages/MyProfile"));
@@ -36,8 +38,6 @@ const AssignParcels = lazy(() => import("@/features/dashboard/pages/AssignParcel
 const AdminPaymentLogs = lazy(() => import("@/features/dashboard/pages/AdminPaymentLogs"));
 const ManageRiders = lazy(() => import("@/features/dashboard/pages/ManageRiders"));
 const RiderReviews = lazy(() => import("@/features/dashboard/pages/RiderReviews"));
-const PendingRider = lazy(() => import("@/features/dashboard/pages/PendingRider"));
-const ActiveRider = lazy(() => import("@/features/dashboard/pages/ActiveRider"));
 const ManageUsers = lazy(() => import("@/features/dashboard/pages/ManageUsers"));
 const ErrorPage = lazy(() => import("@/features/error/pages/ErrorPage"));
 
@@ -136,34 +136,36 @@ export const router = createBrowserRouter([
                 element: withSuspense(<Trackparcel />),
                 handle: { title: "Track Parcel" }
             },
+
+            // ===== RIDER-ONLY ROUTES =====
             {
                 path: "rider-overview",
-                element: withSuspense(<RiderOverview />),
+                element: withSuspense(<RiderRoute><RiderOverview /></RiderRoute>),
                 handle: { title: "Rider Overview" }
             },
             {
                 path: "delivery-list",
-                element: withSuspense(<RiderDeliveryList />),
+                element: withSuspense(<RiderRoute><RiderDeliveryList /></RiderRoute>),
                 handle: { title: "Delivery List" }
             },
             {
                 path: "ongoing-tasks",
-                element: withSuspense(<RiderOngoingTasks />),
+                element: withSuspense(<RiderRoute><RiderOngoingTasks /></RiderRoute>),
                 handle: { title: "Ongoing Tasks" }
             },
             {
                 path: "completed",
-                element: withSuspense(<RiderCompleted />),
+                element: withSuspense(<RiderRoute><RiderCompleted /></RiderRoute>),
                 handle: { title: "Completed Deliveries" }
             },
             {
                 path: "earnings",
-                element: withSuspense(<RiderEarnings />),
+                element: withSuspense(<RiderRoute><RiderEarnings /></RiderRoute>),
                 handle: { title: "Rider Earnings" }
             },
             {
                 path: "my-reviews",
-                element: withSuspense(<RiderMyReviews />),
+                element: withSuspense(<RiderRoute><RiderMyReviews /></RiderRoute>),
                 handle: { title: "My Reviews" }
             },
 
@@ -198,16 +200,16 @@ export const router = createBrowserRouter([
                 element: withSuspense(<AdminRoute><RiderReviews /></AdminRoute>),
                 handle: { title: "Rider Reviews" }
             },
-            // Legacy routes (still protected)
+            // Legacy redirects
             {
                 path: "pending-rider",
-                element: withSuspense(<AdminRoute><PendingRider /></AdminRoute>),
-                handle: { title: "Pending Riders" }
+                element: <AdminRoute><Navigate to="/dashboard/manage-riders" replace /></AdminRoute>,
+                handle: { title: "Manage Riders" }
             },
             {
                 path: "active-rider",
-                element: withSuspense(<AdminRoute><ActiveRider /></AdminRoute>),
-                handle: { title: "Active Riders" }
+                element: <AdminRoute><Navigate to="/dashboard/manage-riders" replace /></AdminRoute>,
+                handle: { title: "Manage Riders" }
             },
             {
                 path: "manage-users",
@@ -230,6 +232,11 @@ export const router = createBrowserRouter([
                 path: "register",
                 element: withSuspense(<Register />),
                 handle: { title: "Register" }
+            },
+            {
+                path: "forgot-password",
+                element: withSuspense(<ForgotPassword />),
+                handle: { title: "Forgot Password" }
             }
         ]
     },
