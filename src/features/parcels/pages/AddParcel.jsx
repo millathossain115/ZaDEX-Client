@@ -202,8 +202,9 @@ const AddParcel = () => {
             }, 2000);
         } catch (err) {
             setIsSubmitting(false);
+            setShowModal(false);
             console.error('Failed to book parcel:', err);
-            alert('Failed to book parcel. Please try again.');
+            setError('Failed to book parcel. Please try again.');
         }
     };
 
@@ -437,7 +438,7 @@ const AddParcel = () => {
                                 </div>
                                 <div className="flex justify-between">
                                     <span className="text-white/70">Distance multiplier</span>
-                                    <span className="font-medium tabular-nums">{liveEstimate ? `×${liveEstimate.dMult || liveEstimate.distanceMultiplier}` : '—'}</span>
+                                    <span className="font-medium tabular-nums">{liveEstimate ? `×${liveEstimate.distanceMultiplier}` : '—'}</span>
                                 </div>
                             </div>
 

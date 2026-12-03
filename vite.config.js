@@ -45,4 +45,16 @@ export default defineConfig(({ mode }) => ({
       '@/assets': fileURLToPath(new URL('./src/assets', import.meta.url)),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          'firebase-vendor': ['firebase/app', 'firebase/auth'],
+          'query-http': ['@tanstack/react-query', 'axios'],
+          'lottie-vendor': ['lottie-web', 'lottie-react'],
+        },
+      },
+    },
+  },
 }))

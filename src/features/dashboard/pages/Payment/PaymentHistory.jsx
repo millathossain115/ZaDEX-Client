@@ -214,7 +214,7 @@ const PaymentHistory = () => {
                         </div>
 
                         {/* Desktop-only Table / Card Toggle */}
-                        <div className="hidden xl:inline-flex items-center bg-white border border-gray-200 rounded-xl p-1 self-end">
+                        <div className="hidden lg:inline-flex items-center bg-white border border-gray-200 rounded-xl p-1 self-end">
                             <button
                                 type="button"
                                 onClick={() => setViewMode('table')}
@@ -254,7 +254,7 @@ const PaymentHistory = () => {
                     ) : (
                         <>
                             {/* Mobile & Tablet: Always Card View; Desktop: Card View when selected */}
-                            <div className={`${viewMode === 'card' ? 'grid' : 'grid xl:hidden'} grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4`}>
+                            <div className={`${viewMode === 'card' ? 'grid' : 'grid lg:hidden'} grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4`}>
                                 {filteredPayments.map((payment) => {
                                     const dateLabel = payment.paymentDate
                                         ? new Date(payment.paymentDate).toLocaleDateString()
@@ -310,7 +310,7 @@ const PaymentHistory = () => {
 
                             {/* Desktop Table View */}
                             {viewMode === 'table' && (
-                                <div className="hidden xl:block bg-white rounded-xl border border-gray-200 overflow-hidden">
+                                <div className="hidden lg:block bg-white rounded-xl border border-gray-200 overflow-x-auto">
                                     <div className="grid grid-cols-8 gap-x-5 px-6 py-3.5 bg-gray-50 border-b border-gray-200 text-xs font-medium text-gray-500">
                                         <div>Parcel</div>
                                         <div>Transaction ID</div>
