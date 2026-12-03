@@ -13,28 +13,29 @@ const AssignParcels = () => {
     const [parcelSearchQuery, setParcelSearchQuery] = useState('');
     const [paymentFilter, setPaymentFilter] = useState('all');
     const [routeFilter, setRouteFilter] = useState('all');
-    
+    const [viewMode, setViewMode] = useState('table'); // desktop toggle: 'table' | 'card'
+
     // Modal State
     const [selectedParcelForModal, setSelectedParcelForModal] = useState(null);
     const [riderSearchQuery, setRiderSearchQuery] = useState('');
     const [riderStatusFilter, setRiderStatusFilter] = useState('active');
 
-    const filteredRiders = riders.filter(r => {
-        const matchesSearch = 
+    const filteredRiders = riders.filter((r) => {
+        const matchesSearch =
             (r.name && r.name.toLowerCase().includes(riderSearchQuery.toLowerCase())) ||
             (r.phone && String(r.phone).toLowerCase().includes(riderSearchQuery.toLowerCase()));
-        
-        const rStatus = r.status?.toLowerCase() || 'active'; // fallback
-        const matchesStatus = 
+
+        const rStatus = r.status?.toLowerCase() || 'active';
+        const matchesStatus =
             riderStatusFilter === 'all' ? true :
             riderStatusFilter === 'active' ? rStatus === 'active' :
             riderStatusFilter === 'inactive' ? rStatus !== 'active' : true;
-            
+
         return matchesSearch && matchesStatus;
     });
 
-    const filteredParcels = parcels.filter(parcel => {
-        const q = parcelSearchQuery.trim().toLowerCase();
+    const q = parcelSearchQuery.trim().toLowerCase();
+    const filteredParcels = parcels.filter((parcel) => {
         const matchesSearch = !q || [
             parcel._id,
             parcel.parcelName,
@@ -49,20 +50,16 @@ const AssignParcels = () => {
             parcel.receiverAddress,
             parcel.receiverArea,
             parcel.receiverDistrict,
-        ].some(value => (value || '').toString().toLowerCase().includes(q));
+        ].some((value) => String(value || '').toLowerCase().includes(q));
 
         const normalizedPayment = parcel.paymentStatus?.toLowerCase() || 'unpaid';
         const matchesPayment = paymentFilter === 'all' || (
-            paymentFilter === 'paid'
-                ? normalizedPayment === 'paid'
-                : normalizedPayment !== 'paid'
+            paymentFilter === 'paid' ? normalizedPayment === 'paid' : normalizedPayment !== 'paid'
         );
 
         const isSameDistrict = parcel.senderDistrict && parcel.receiverDistrict && parcel.senderDistrict === parcel.receiverDistrict;
         const matchesRoute = routeFilter === 'all' || (
-            routeFilter === 'same'
-                ? isSameDistrict
-                : !isSameDistrict
+            routeFilter === 'same' ? isSameDistrict : !isSameDistrict
         );
 
         return matchesSearch && matchesPayment && matchesRoute;
@@ -76,18 +73,14 @@ const AssignParcels = () => {
                     axiosSecure.get('/users'),
                 ]);
 
-                // Unassigned parcels (no rider assigned, not yet delivered or cancelled)
-                const unassigned = parcelsRes.data.filter(p =>
+                const unassigned = parcelsRes.data.filter((p) =>
                     !p.assignedRider &&
                     p.status?.toLowerCase() !== 'delivered' &&
                     p.status?.toLowerCase() !== 'cancelled' &&
                     p.status?.toLowerCase() !== 'assigned'
                 );
                 setParcels(unassigned);
-
-                // Fetch all riders
-                const allRiders = usersRes.data.filter(u => u.role === 'rider');
-                setRiders(allRiders);
+                setRiders(usersRes.data.filter((u) => u.role === 'rider'));
             } catch (err) {
                 console.error('Failed to fetch data:', err);
             } finally {
@@ -97,7 +90,6 @@ const AssignParcels = () => {
         fetchData();
     }, [axiosSecure]);
 
-    // Auto-hide toast
     useEffect(() => {
         if (toast.show) {
             const timer = setTimeout(() => setToast({ show: false, type: '', message: '' }), 3000);
@@ -111,14 +103,13 @@ const AssignParcels = () => {
             await axiosSecure.put(`/parcels/${parcelId}`, {
                 assignedRider: riderEmail,
                 assignedRiderName: riderName,
-                riderReward: calculateRiderReward(parcels.find(p => p._id === parcelId) || {}),
-                riderDecision: 'assigned', // Initial state
+                riderReward: calculateRiderReward(parcels.find((p) => p._id === parcelId) || {}),
+                riderDecision: 'assigned',
                 status: 'assigned',
                 assignedAt: new Date().toISOString(),
             });
-            // Remove from list
-            setParcels(prev => prev.filter(p => p._id !== parcelId));
-            setToast({ show: true, type: 'success', message: `Parcel assigned to ${riderName} successfully!` });
+            setParcels((prev) => prev.filter((p) => p._id !== parcelId));
+            setToast({ show: true, type: 'success', message: `Parcel assigned to ${riderName}.` });
             setSelectedParcelForModal(null);
         } catch (err) {
             console.error('Failed to assign parcel:', err);
@@ -134,88 +125,84 @@ const AssignParcels = () => {
 
     return (
         <div className="relative space-y-5">
-            {/* Modal */}
+            {/* Select Rider Modal */}
             {selectedParcelForModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
                     <div className="bg-white rounded-2xl w-full max-w-xl max-h-[86vh] flex flex-col shadow-xl border border-gray-200 overflow-hidden">
-                        <div className="px-4 py-3 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+                        <div className="px-5 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
                             <div className="min-w-0">
-                                <h2 className="text-lg font-semibold text-gray-900">Select rider</h2>
-                                <p className="text-xs text-gray-500 mt-0.5 truncate">Assigning <span className="font-bold text-gray-800">{selectedParcelForModal.parcelName || 'Unnamed Parcel'}</span></p>
+                                <h2 className="text-base font-semibold text-gray-900">Select Rider</h2>
+                                <p className="text-xs text-gray-500 mt-0.5 truncate">
+                                    Assigning <span className="font-semibold text-gray-800">{selectedParcelForModal.parcelName || 'Unnamed Parcel'}</span>
+                                </p>
                             </div>
-                            <button onClick={() => setSelectedParcelForModal(null)} className="p-2 hover:bg-gray-200 bg-white border border-gray-200 rounded-lg transition cursor-pointer">
-                                <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                            <button
+                                type="button"
+                                onClick={() => setSelectedParcelForModal(null)}
+                                className="p-2 hover:bg-gray-200 bg-white border border-gray-200 rounded-lg transition cursor-pointer"
+                            >
+                                <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
                             </button>
                         </div>
 
-                        {/* Search and Filter Controls */}
-                        <div className="px-4 py-3 border-b border-gray-100 flex flex-col sm:flex-row gap-2 bg-white z-10 sticky top-0">
+                        <div className="px-4 py-3 border-b border-gray-100 flex flex-col sm:flex-row gap-2 bg-white">
                             <div className="relative flex-1">
-                                <svg className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                                <input 
-                                    type="text" 
-                                    placeholder="Search rider or mobile..." 
+                                <svg className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                                <input
+                                    type="text"
+                                    placeholder="Search rider or mobile..."
                                     value={riderSearchQuery}
                                     onChange={(e) => setRiderSearchQuery(e.target.value)}
-                                    className="w-full pl-9 pr-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#03373D]/20 transition"
+                                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#03373D]/25"
                                 />
                             </div>
-                            <div className="shrink-0">
-                                <select 
-                                    value={riderStatusFilter}
-                                    onChange={(e) => setRiderStatusFilter(e.target.value)}
-                                    className="w-full sm:w-auto px-3 py-2 rounded-lg border border-gray-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#03373D]/20 transition cursor-pointer"
-                                >
-                                    <option value="all">All Riders</option>
-                                    <option value="active">Active Only</option>
-                                    <option value="inactive">Inactive Only</option>
-                                </select>
-                            </div>
+                            <select
+                                value={riderStatusFilter}
+                                onChange={(e) => setRiderStatusFilter(e.target.value)}
+                                className="w-full sm:w-auto px-3 py-2 rounded-xl border border-gray-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#03373D]/25 cursor-pointer"
+                            >
+                                <option value="all">All Riders</option>
+                                <option value="active">Active Only</option>
+                                <option value="inactive">Inactive Only</option>
+                            </select>
                         </div>
-                        
+
                         <div className="p-3 overflow-y-auto flex-1 space-y-2 bg-white">
                             {filteredRiders.length === 0 ? (
                                 <div className="text-center text-gray-500 py-8">
-                                    <svg className="w-10 h-10 mx-auto text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                                    <p className="text-base font-bold text-gray-700">No riders found</p>
-                                    <p className="text-sm">Try modifying your search or filters.</p>
+                                    <p className="text-sm font-semibold text-gray-700">No riders found</p>
+                                    <p className="text-xs mt-1">Try modifying your search or filters.</p>
                                 </div>
                             ) : (
-                                filteredRiders.map(rider => (
-                                    <div key={rider._id} className="border border-gray-100 rounded-xl p-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 hover:shadow-sm hover:border-[#03373D]/30 transition group">
+                                filteredRiders.map((rider) => (
+                                    <div key={rider._id} className="border border-gray-200 rounded-xl p-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 hover:border-[#03373D]/40 transition">
                                         <div className="flex items-center gap-3 min-w-0">
-                                            <div className="w-11 h-11 bg-gray-100 rounded-full overflow-hidden flex items-center justify-center shrink-0 border border-gray-200 group-hover:border-[#03373D] transition">
+                                            <div className="w-10 h-10 bg-gray-100 rounded-full overflow-hidden flex items-center justify-center shrink-0 border border-gray-200">
                                                 {rider.photoURL || rider.image ? (
                                                     <img src={rider.photoURL || rider.image} alt={rider.name} className="w-full h-full object-cover" />
                                                 ) : (
-                                                    <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                                                    <span className="text-sm font-semibold text-gray-500">
+                                                        {(rider.name || rider.displayName || 'R').charAt(0).toUpperCase()}
+                                                    </span>
                                                 )}
                                             </div>
                                             <div className="min-w-0">
-                                                <h3 className="font-bold text-gray-900 text-sm leading-tight truncate">{rider.name || rider.displayName || 'Unnamed Rider'}</h3>
-                                                <div className="flex flex-col gap-0.5 mt-1">
-                                                    <p className="text-xs text-gray-600 font-medium flex items-center gap-1.5">
-                                                        <svg className="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                                                        <span className="truncate">{rider.email}</span>
-                                                    </p>
-                                                    <p className="text-xs text-gray-600 font-medium flex items-center gap-1.5">
-                                                        <svg className="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
-                                                        {rider.phone || 'Phone unavailable'}
-                                                    </p>
-                                                </div>
+                                                <h3 className="font-semibold text-gray-900 text-sm truncate">{rider.name || rider.displayName || 'Unnamed Rider'}</h3>
+                                                <p className="text-xs text-gray-500 truncate">{rider.email}</p>
+                                                <p className="text-xs text-gray-500 tabular-nums">{rider.phone || 'Phone unavailable'}</p>
                                             </div>
                                         </div>
                                         <button
+                                            type="button"
                                             disabled={assigning === selectedParcelForModal._id}
                                             onClick={() => handleAssign(selectedParcelForModal._id, rider.email, rider.name || rider.email)}
-                                            className="w-full sm:w-auto bg-[#03373D] text-white font-bold px-4 py-2 rounded-lg text-xs border border-transparent hover:bg-[#025a63] hover:shadow-md transition active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                            className="w-full sm:w-auto bg-[#03373D] text-white font-semibold px-4 py-2 rounded-xl text-xs hover:bg-[#025a63] disabled:opacity-60 cursor-pointer shrink-0"
                                         >
-                                            {assigning === selectedParcelForModal._id ? (
-                                                <>
-                                                    <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                                                    Assigning...
-                                                </>
-                                            ) : 'Assign to Rider'}
+                                            {assigning === selectedParcelForModal._id ? 'Assigning...' : 'Assign Rider'}
                                         </button>
                                     </div>
                                 ))
@@ -227,179 +214,257 @@ const AssignParcels = () => {
 
             {/* Toast */}
             {toast.show && (
-                <div className={`fixed top-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-xl shadow-lg border ${
+                <div className={`fixed top-6 right-6 z-50 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium ${
                     toast.type === 'success'
                         ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                         : 'bg-red-50 text-red-700 border-red-200'
                 }`}>
-                    {toast.type === 'success' ? (
-                        <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                    ) : (
-                        <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                    )}
-                    <p className="text-sm font-semibold">{toast.message}</p>
+                    {toast.message}
                 </div>
             )}
 
-            {/* Page Header */}
+            {/* Header */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <h1 className="text-2xl font-semibold text-gray-900 tracking-tight">Assign Parcels</h1>
-                    <p className="text-sm text-gray-500 mt-0.5">Review sender and receiver details, then dispatch to a rider.</p>
+                    <h1 className="text-2xl font-semibold text-gray-900">Assign Parcels</h1>
+                    <p className="mt-0.5 text-sm text-gray-500">Review pickup and delivery details, then dispatch to a rider.</p>
                 </div>
-                <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
-                    <div className="bg-white border border-amber-100 rounded-xl px-3 py-2 flex items-center gap-2 shadow-sm">
-                        <div className="w-8 h-8 bg-amber-50 rounded-lg flex items-center justify-center">
-                            <svg className="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                            </svg>
-                        </div>
-                        <div>
-                            <p className="text-base font-semibold text-gray-900 leading-none tabular-nums">{parcels.length}</p>
-                            <p className="text-xs text-gray-500 font-medium">Unassigned</p>
-                        </div>
-                    </div>
-                    <div className="bg-white border border-emerald-100 rounded-xl px-3 py-2 flex items-center gap-2 shadow-sm">
-                        <div className="w-8 h-8 bg-emerald-50 rounded-lg flex items-center justify-center">
-                            <svg className="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                            </svg>
-                        </div>
-                        <div>
-                            <p className="text-base font-semibold text-gray-900 leading-none tabular-nums">{riders.length}</p>
-                            <p className="text-xs text-gray-500 font-medium">Riders</p>
-                        </div>
-                    </div>
+                <div className="flex items-center gap-2">
+                    <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700 tabular-nums">
+                        {parcels.length} unassigned
+                    </span>
+                    <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 tabular-nums">
+                        {riders.length} riders
+                    </span>
                 </div>
             </div>
 
-            {/* Search and Filter Controls */}
-            <div className="rounded-xl border border-gray-100 bg-white p-3 shadow-sm">
-                <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_180px_180px]">
-                    <div className="relative">
-                        <svg className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            {/* Toolbar: Search + Filters + Desktop Table/Card Toggle */}
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div className="flex flex-col sm:flex-row gap-3 flex-1">
+                    <div className="relative flex-1 max-w-md">
+                        <svg className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
                         <input
                             type="text"
-                            placeholder="Search parcel, sender, receiver, phone, or district..."
+                            placeholder="Search parcel, sender, receiver, phone, or district"
                             value={parcelSearchQuery}
                             onChange={(e) => setParcelSearchQuery(e.target.value)}
-                            className="w-full rounded-lg border border-gray-200 bg-gray-50 py-2.5 pl-9 pr-3 text-sm font-medium text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#03373D]/20"
+                            className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#03373D]/25 focus:border-[#03373D]"
                         />
                     </div>
-                    <select
-                        value={paymentFilter}
-                        onChange={(e) => setPaymentFilter(e.target.value)}
-                        className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm font-bold text-gray-600 focus:outline-none focus:ring-2 focus:ring-[#03373D]/20 cursor-pointer"
+
+                    <div className="flex flex-wrap gap-2">
+                        <select
+                            value={paymentFilter}
+                            onChange={(e) => setPaymentFilter(e.target.value)}
+                            className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#03373D]/25 cursor-pointer"
+                        >
+                            <option value="all">All payments</option>
+                            <option value="paid">Paid only</option>
+                            <option value="unpaid">Unpaid only</option>
+                        </select>
+                        <select
+                            value={routeFilter}
+                            onChange={(e) => setRouteFilter(e.target.value)}
+                            className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#03373D]/25 cursor-pointer"
+                        >
+                            <option value="all">All routes</option>
+                            <option value="same">Same district</option>
+                            <option value="cross">Inter district</option>
+                        </select>
+                    </div>
+                </div>
+
+                {/* Desktop Table / Card Toggle */}
+                <div className="hidden lg:inline-flex items-center bg-white border border-gray-200 rounded-xl p-1 self-end">
+                    <button
+                        type="button"
+                        onClick={() => setViewMode('table')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+                            viewMode === 'table' ? 'bg-[#03373D] text-white' : 'text-gray-600 hover:text-gray-900'
+                        }`}
                     >
-                        <option value="all">All payments</option>
-                        <option value="paid">Paid only</option>
-                        <option value="unpaid">Unpaid only</option>
-                    </select>
-                    <select
-                        value={routeFilter}
-                        onChange={(e) => setRouteFilter(e.target.value)}
-                        className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm font-bold text-gray-600 focus:outline-none focus:ring-2 focus:ring-[#03373D]/20 cursor-pointer"
+                        Table
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setViewMode('card')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+                            viewMode === 'card' ? 'bg-[#03373D] text-white' : 'text-gray-600 hover:text-gray-900'
+                        }`}
                     >
-                        <option value="all">All routes</option>
-                        <option value="same">Same district</option>
-                        <option value="cross">Inter district</option>
-                    </select>
+                        Cards
+                    </button>
                 </div>
             </div>
 
-            {/* Work Queue */}
-            <div className="bg-white border border-gray-100 rounded-xl shadow-sm overflow-hidden">
-                <div className="px-3 py-2.5 border-b border-gray-100 bg-gray-50 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2 min-w-0">
-                        <svg className="w-4 h-4 text-[#03373D] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                        </svg>
-                        <p className="text-xs font-medium text-gray-500 truncate">Dispatch queue</p>
-                    </div>
-                    <p className="text-xs text-gray-400 hidden sm:block">{filteredParcels.length} of {parcels.length} waiting for assignment</p>
+            {/* Empty / Filtered Empty */}
+            {parcels.length === 0 ? (
+                <div className="rounded-2xl border border-gray-200 bg-white p-10 text-center">
+                    <h2 className="text-base font-semibold text-gray-900">All caught up</h2>
+                    <p className="mt-1 text-sm text-gray-500">No parcels need rider assignment right now.</p>
                 </div>
-
-                {parcels.length === 0 ? (
-                    <div className="p-8 text-center">
-                        <div className="w-14 h-14 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-3">
-                            <svg className="w-8 h-8 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                        </div>
-                        <h3 className="text-base font-bold text-gray-900 mb-1">All caught up</h3>
-                        <p className="text-gray-500 text-sm">No parcels need assignment right now.</p>
-                    </div>
-                ) : filteredParcels.length === 0 ? (
-                    <div className="p-8 text-center">
-                        <div className="w-14 h-14 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-3">
-                            <svg className="w-8 h-8 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12A9 9 0 113 12a9 9 0 0118 0z" />
-                            </svg>
-                        </div>
-                        <h3 className="text-base font-bold text-gray-900 mb-1">No matching parcels</h3>
-                        <p className="text-gray-500 text-sm">Try changing the search or filters.</p>
-                    </div>
-                ) : (
-                <div>
-                    {filteredParcels.map((parcel, index) => (
-                        <div key={parcel._id}>
-                        <div className="p-3 hover:bg-gray-50/80 transition">
-                            <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_8rem] lg:items-center">
-                                <div className="flex-1 min-w-0">
-                                    <div className="flex flex-wrap items-center gap-2 mb-2">
-                                        <h3 className="font-bold text-gray-900 text-sm sm:text-base tracking-tight truncate max-w-full">{parcel.parcelName || parcel.name || 'Unnamed Parcel'}</h3>
-                                        <span className="bg-gray-100 text-gray-600 font-bold px-2 py-0.5 rounded text-[10px] whitespace-nowrap">{parcel.parcelWeight || parcel.weight || 0} kg</span>
-                                        <span className="bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded text-[10px] whitespace-nowrap">৳{parcel.totalCost || parcel.price || 0}</span>
-                                    </div>
-                                    
-                                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                        {/* Sender Column */}
-                                        <div className="bg-gray-50 border border-gray-100 rounded-lg p-2.5">
-                                            <p className="text-xs font-medium text-gray-500 mb-1 flex items-center gap-1">
-                                                <svg className="w-3 h-3 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
-                                                Pickup
-                                            </p>
-                                            <p className="text-sm font-bold text-gray-800 truncate">{parcel.senderName} <span className="font-medium text-gray-400 text-[11px] ml-0.5">({parcel.senderPhone})</span></p>
-                                            <p className="text-xs text-gray-500 mt-0.5 truncate">
-                                                {parcel.senderAddress}{parcel.senderArea && `, ${parcel.senderArea}`}{parcel.senderDistrict && `, ${parcel.senderDistrict}`}
-                                            </p>
+            ) : filteredParcels.length === 0 ? (
+                <div className="rounded-2xl border border-gray-200 bg-white p-10 text-center">
+                    <p className="text-sm font-medium text-gray-700 mb-3">No matching parcels</p>
+                    <button
+                        type="button"
+                        onClick={() => { setParcelSearchQuery(''); setPaymentFilter('all'); setRouteFilter('all'); }}
+                        className="px-4 py-2 rounded-xl bg-gray-100 text-xs font-medium text-gray-700 hover:bg-gray-200 cursor-pointer"
+                    >
+                        Reset filters
+                    </button>
+                </div>
+            ) : (
+                <>
+                    {/* Mobile & Tablet: Always Card View; Desktop: Card View when toggled */}
+                    <div className={`${viewMode === 'card' ? 'grid' : 'grid lg:hidden'} grid-cols-1 md:grid-cols-2 gap-4`}>
+                        {filteredParcels.map((parcel) => (
+                            <div key={parcel._id} className="rounded-2xl border border-gray-200 bg-white overflow-hidden flex flex-col">
+                                <div className="px-5 pt-4 pb-3 border-b border-gray-100 flex items-start justify-between gap-3">
+                                    <div className="min-w-0">
+                                        <div className="flex flex-wrap items-center gap-1.5">
+                                            <span className="text-xs font-mono text-gray-400">#{parcel._id.slice(-6)}</span>
+                                            <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-600 tabular-nums">
+                                                {parcel.parcelWeight || parcel.weight || 0} kg
+                                            </span>
+                                            <span className={`rounded-full border px-2 py-0.5 text-[11px] font-medium capitalize ${
+                                                parcel.paymentStatus?.toLowerCase() === 'paid'
+                                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                                    : 'bg-amber-50 text-amber-700 border-amber-200'
+                                            }`}>
+                                                {parcel.paymentStatus || 'Unpaid'}
+                                            </span>
                                         </div>
-                                        
-                                        {/* Receiver Column */}
-                                        <div className="bg-gray-50 border border-gray-100 rounded-lg p-2.5">
-                                            <p className="text-xs font-medium text-gray-500 mb-1 flex items-center gap-1">
-                                                <svg className="w-3 h-3 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
-                                                Delivery
-                                            </p>
-                                            <p className="text-sm font-bold text-gray-800 truncate">{parcel.receiverName} <span className="font-medium text-gray-400 text-[11px] ml-0.5">({parcel.receiverPhone})</span></p>
-                                            <p className="text-xs text-gray-500 mt-0.5 truncate">
-                                                {parcel.receiverAddress}{parcel.receiverArea && `, ${parcel.receiverArea}`}{parcel.receiverDistrict && `, ${parcel.receiverDistrict}`}
-                                            </p>
+                                        <h3 className="mt-1.5 font-semibold text-gray-900 truncate">
+                                            {parcel.parcelName || parcel.name || 'Unnamed Parcel'}
+                                        </h3>
+                                    </div>
+                                    <span className="text-base font-bold text-[#03373D] tabular-nums shrink-0">
+                                        ৳{parcel.totalCost || parcel.price || 0}
+                                    </span>
+                                </div>
+
+                                <div className="px-5 py-4 flex-1">
+                                    <div className="relative pl-5 space-y-3.5">
+                                        <div className="absolute left-[5px] top-2 bottom-2 w-px bg-gray-200" />
+
+                                        <div className="relative flex items-start justify-between gap-2">
+                                            <span className="absolute -left-5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-[#03373D] bg-white" />
+                                            <div className="min-w-0">
+                                                <p className="text-[11px] font-medium uppercase tracking-wide text-gray-400">
+                                                    Pickup · {parcel.senderDistrict || '—'}
+                                                </p>
+                                                <p className="text-sm font-medium text-gray-900 truncate">{parcel.senderName}</p>
+                                                <p className="text-xs text-gray-500 truncate">
+                                                    {parcel.senderAddress}{parcel.senderArea && `, ${parcel.senderArea}`}
+                                                </p>
+                                            </div>
+                                            {parcel.senderPhone && (
+                                                <a href={`tel:${parcel.senderPhone}`} className="text-xs font-medium text-[#03373D] hover:underline shrink-0 tabular-nums">
+                                                    {parcel.senderPhone}
+                                                </a>
+                                            )}
+                                        </div>
+
+                                        <div className="relative flex items-start justify-between gap-2">
+                                            <span className="absolute -left-5 top-1.5 h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                                            <div className="min-w-0">
+                                                <p className="text-[11px] font-medium uppercase tracking-wide text-gray-400">
+                                                    Drop-off · {parcel.receiverDistrict || '—'}
+                                                </p>
+                                                <p className="text-sm font-medium text-gray-900 truncate">{parcel.receiverName}</p>
+                                                <p className="text-xs text-gray-500 truncate">
+                                                    {parcel.receiverAddress}{parcel.receiverArea && `, ${parcel.receiverArea}`}
+                                                </p>
+                                            </div>
+                                            {parcel.receiverPhone && (
+                                                <a href={`tel:${parcel.receiverPhone}`} className="text-xs font-medium text-[#03373D] hover:underline shrink-0 tabular-nums">
+                                                    {parcel.receiverPhone}
+                                                </a>
+                                            )}
                                         </div>
                                     </div>
                                 </div>
 
-                                {/* Assign Action */}
-                                <div className="flex items-center shrink-0 border-t lg:border-t-0 lg:border-l border-gray-100 pt-3 lg:pt-0 lg:pl-4 w-full lg:w-32">
-                                    <button 
+                                <div className="px-5 py-3 bg-gray-50/60 border-t border-gray-100">
+                                    <button
+                                        type="button"
                                         onClick={() => setSelectedParcelForModal(parcel)}
-                                        className="w-full bg-[#03373D] text-white py-2 rounded-lg text-xs font-bold shadow-sm hover:bg-[#025a63] hover:shadow-md transition active:scale-[0.98] cursor-pointer"
+                                        className="w-full rounded-xl bg-[#03373D] py-2 text-xs font-semibold text-white hover:bg-[#025a63] transition-colors cursor-pointer"
                                     >
                                         Assign Rider
                                     </button>
                                 </div>
                             </div>
+                        ))}
+                    </div>
+
+                    {/* Desktop Default Table View */}
+                    {viewMode === 'table' && (
+                        <div className="hidden lg:block bg-white rounded-xl border border-gray-200 overflow-x-auto">
+                            <div className="flex items-center justify-between px-5 py-3 border-b border-gray-100 text-xs text-gray-500">
+                                <span>Dispatch queue</span>
+                                <span className="font-medium tabular-nums">{filteredParcels.length} of {parcels.length} waiting</span>
+                            </div>
+                            <table className="w-full text-left min-w-[920px]">
+                                <thead className="bg-gray-50 border-b border-gray-200 text-xs font-medium text-gray-500">
+                                    <tr>
+                                        <th className="py-3 pl-5">Parcel</th>
+                                        <th className="py-3 px-4">Pickup</th>
+                                        <th className="py-3 px-4">Drop-off</th>
+                                        <th className="py-3 px-4">Cost & Weight</th>
+                                        <th className="py-3 px-4">Payment</th>
+                                        <th className="py-3 pr-5 text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-100 text-sm">
+                                    {filteredParcels.map((parcel) => (
+                                        <tr key={parcel._id} className="hover:bg-gray-50 transition-colors">
+                                            <td className="py-3.5 pl-5">
+                                                <p className="font-semibold text-gray-900 truncate max-w-44">{parcel.parcelName || parcel.name || 'Unnamed Parcel'}</p>
+                                                <p className="text-xs text-gray-400 font-mono">#{parcel._id.slice(-6)}</p>
+                                            </td>
+                                            <td className="py-3.5 px-4">
+                                                <p className="text-xs font-medium text-gray-900 truncate max-w-44">{parcel.senderName}</p>
+                                                <p className="text-xs text-gray-500 truncate max-w-44">{parcel.senderDistrict} · {parcel.senderPhone}</p>
+                                            </td>
+                                            <td className="py-3.5 px-4">
+                                                <p className="text-xs font-medium text-gray-900 truncate max-w-44">{parcel.receiverName}</p>
+                                                <p className="text-xs text-gray-500 truncate max-w-44">{parcel.receiverDistrict} · {parcel.receiverPhone}</p>
+                                            </td>
+                                            <td className="py-3.5 px-4 tabular-nums">
+                                                <p className="font-semibold text-gray-900">৳{parcel.totalCost || parcel.price || 0}</p>
+                                                <p className="text-xs text-gray-400">{parcel.parcelWeight || parcel.weight || 0} kg</p>
+                                            </td>
+                                            <td className="py-3.5 px-4">
+                                                <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${
+                                                    parcel.paymentStatus?.toLowerCase() === 'paid'
+                                                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                                        : 'bg-amber-50 text-amber-700 border-amber-200'
+                                                }`}>
+                                                    {parcel.paymentStatus || 'Unpaid'}
+                                                </span>
+                                            </td>
+                                            <td className="py-3.5 pr-5 text-right">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setSelectedParcelForModal(parcel)}
+                                                    className="px-3.5 py-1.5 rounded-lg bg-[#03373D] text-xs font-semibold text-white hover:bg-[#025a63] cursor-pointer"
+                                                >
+                                                    Assign Rider
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
                         </div>
-                        {index < filteredParcels.length - 1 && <hr className="border-gray-200" />}
-                        </div>
-                    ))}
-                </div>
-                )}
-            </div>
+                    )}
+                </>
+            )}
         </div>
     );
 };

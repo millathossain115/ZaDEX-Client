@@ -6,8 +6,52 @@ import { AllParcelsLoader } from '@/shared/ui';
 
 const ITEMS_PER_PAGE = 10;
 
+const BASE_PRICES = {
+    document: 50, small: 80, medium: 120, large: 180,
+    fragile: 150, liquid: 160, electronics: 200,
+};
+
+const weightMultiplier = (weight) => {
+    if (weight <= 0.5) return 1;
+    if (weight <= 1) return 1.2;
+    if (weight <= 3) return 1.5;
+    if (weight <= 5) return 1.8;
+    if (weight <= 10) return 2.2;
+    return 2.8;
+};
+
+const calculateDeliveryCost = (parcelType, senderDistrict, receiverDistrict, weight) => {
+    const base = BASE_PRICES[parcelType] || 80;
+    const distanceMultiplier = senderDistrict === receiverDistrict ? 1 : 1.6;
+    return Math.ceil(base * weightMultiplier(weight) * distanceMultiplier);
+};
+
+const getStatusColor = (status) => {
+    switch (status?.toLowerCase()) {
+        case 'assigned': return 'bg-violet-50 text-violet-700 border-violet-200';
+        case 'accepted': return 'bg-cyan-50 text-cyan-700 border-cyan-200';
+        case 'pending': return 'bg-amber-50 text-amber-700 border-amber-200';
+        case 'shipped':
+        case 'out_for_delivery': return 'bg-sky-50 text-sky-700 border-sky-200';
+        case 'delivered': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        case 'cancelled': return 'bg-red-50 text-red-700 border-red-200';
+        default: return 'bg-gray-50 text-gray-700 border-gray-200';
+    }
+};
+
+const getPaymentStatusColor = (paymentStatus) => {
+    switch (paymentStatus?.toLowerCase()) {
+        case 'paid': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        case 'pending': return 'bg-amber-50 text-amber-700 border-amber-200';
+        case 'failed': return 'bg-red-50 text-red-700 border-red-200';
+        default: return 'bg-gray-50 text-gray-700 border-gray-200';
+    }
+};
+
 const AllParcels = () => {
     const axiosSecure = useAxiosSecure();
+    const navigate = useNavigate();
+
     const [parcels, setParcels] = useState([]);
     const [riders, setRiders] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -15,47 +59,27 @@ const AllParcels = () => {
     const [dateFilter, setDateFilter] = useState('all');
     const [search, setSearch] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
+    const [viewMode, setViewMode] = useState('table'); // desktop toggle: 'table' | 'card'
 
-    const navigate = useNavigate();
-
-    // Modal & Selection States
     const [viewModal, setViewModal] = useState(false);
     const [editModal, setEditModal] = useState(false);
     const [bulkAssignModal, setBulkAssignModal] = useState(false);
+    const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
     const [selectedParcel, setSelectedParcel] = useState(null);
     const [editData, setEditData] = useState({ weight: '', parcelName: '' });
     const [selectedRider, setSelectedRider] = useState('');
     const [selectedIds, setSelectedIds] = useState([]);
+    const [toast, setToast] = useState({ show: false, type: '', message: '' });
 
-    // Pricing logic
-    const basePrices = {
-        document: 50, small: 80, medium: 120, large: 180,
-        fragile: 150, liquid: 160, electronics: 200,
-    };
-
-    const weightMultiplier = (weight) => {
-        if (weight <= 0.5) return 1;
-        if (weight <= 1) return 1.2;
-        if (weight <= 3) return 1.5;
-        if (weight <= 5) return 1.8;
-        if (weight <= 10) return 2.2;
-        return 2.8;
-    };
-
-    const calculateDeliveryCost = (parcelType, senderDistrict, receiverDistrict, weight) => {
-        const base = basePrices[parcelType] || 80;
-        const wMultiplier = weightMultiplier(weight);
-        const isSameCity = senderDistrict === receiverDistrict;
-        const distanceMultiplier = isSameCity ? 1 : 1.6;
-        const total = Math.ceil(base * wMultiplier * distanceMultiplier);
-        return total;
+    const showToast = (type, message) => {
+        setToast({ show: true, type, message });
+        setTimeout(() => setToast({ show: false, type: '', message: '' }), 3000);
     };
 
     const fetchRiders = useCallback(async () => {
         try {
             const usersRes = await axiosSecure.get('/users');
-            const activeRiders = usersRes.data.filter(u => u.role === 'rider' && u.status === 'active');
-            setRiders(activeRiders);
+            setRiders(usersRes.data.filter((u) => u.role === 'rider' && u.status === 'active'));
         } catch (err) {
             console.error('Failed to fetch riders:', err);
         }
@@ -64,7 +88,6 @@ const AllParcels = () => {
     const fetchParcels = useCallback(async () => {
         try {
             const res = await axiosSecure.get(`/all-parcels?search=${search}`);
-            // Sort by latest first: use bookedAt, fall back to _id timestamp
             const sorted = [...res.data].sort((a, b) => {
                 const timeA = a.bookedAt ? new Date(a.bookedAt).getTime() : (a._id ? parseInt(a._id.substring(0, 8), 16) * 1000 : 0);
                 const timeB = b.bookedAt ? new Date(b.bookedAt).getTime() : (b._id ? parseInt(b._id.substring(0, 8), 16) * 1000 : 0);
@@ -78,71 +101,45 @@ const AllParcels = () => {
         }
     }, [axiosSecure, search]);
 
-    // Initial fetch for riders
-    useEffect(() => {
-        fetchRiders();
-    }, [fetchRiders]);
+    useEffect(() => { fetchRiders(); }, [fetchRiders]);
+    useEffect(() => { fetchParcels(); }, [fetchParcels]);
 
-    // Re-fetch parcels every time 'search' changes
-    useEffect(() => {
-        fetchParcels();
-    }, [fetchParcels]);
-
-    // Reset selection when filters change
     useEffect(() => {
         setCurrentPage(1);
         setSelectedIds([]);
+        setConfirmBulkDelete(false);
     }, [filter, dateFilter, search]);
 
-    // ---- Date filter helpers ----
-    const isToday = (dateStr) => {
-        if (!dateStr) return false;
-        const today = new Date();
-        const d = new Date(dateStr);
-        return d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth() && d.getDate() === today.getDate();
-    };
-    const isLast7Days = (dateStr) => {
-        if (!dateStr) return false;
-        const now = new Date();
-        const d = new Date(dateStr);
-        const diff = (now - d) / (1000 * 60 * 60 * 24);
-        return diff >= 0 && diff <= 7;
-    };
-    const isThisMonth = (dateStr) => {
-        if (!dateStr) return false;
-        const now = new Date();
-        const d = new Date(dateStr);
-        return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
-    };
-    const isThisYear = (dateStr) => {
-        if (!dateStr) return false;
-        const now = new Date();
-        const d = new Date(dateStr);
-        return d.getFullYear() === now.getFullYear();
-    };
     const matchesDateFilter = (parcel) => {
         if (dateFilter === 'all') return true;
         const dateStr = parcel.createdAt || parcel.bookingDate || parcel.pickupDate;
-        switch (dateFilter) {
-            case 'today': return isToday(dateStr);
-            case '7days': return isLast7Days(dateStr);
-            case 'month': return isThisMonth(dateStr);
-            case 'year': return isThisYear(dateStr);
-            default: return true;
+        if (!dateStr) return false;
+        const d = new Date(dateStr);
+        const now = new Date();
+        if (dateFilter === 'today') {
+            return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
         }
+        if (dateFilter === '7days') {
+            const diff = (now - d) / (1000 * 60 * 60 * 24);
+            return diff >= 0 && diff <= 7;
+        }
+        if (dateFilter === 'month') {
+            return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+        }
+        return true;
     };
-    const filteredParcels = parcels.filter(p => {
+
+    const filteredParcels = parcels.filter((p) => {
         const matchesStatus = filter === 'all' || p.status?.toLowerCase() === filter;
-        // Search is now handled server-side, but we keep this as a secondary safety check
-        // or clear it if you want to rely 100% on server results.
-        // Given the request, we should probably still allow client filters (status/date) to work on the fetched subset.
         return matchesStatus && matchesDateFilter(p);
     });
+
     const totalPages = Math.ceil(filteredParcels.length / ITEMS_PER_PAGE);
     const paginatedParcels = filteredParcels.slice(
         (currentPage - 1) * ITEMS_PER_PAGE,
         currentPage * ITEMS_PER_PAGE
     );
+
     const getPageNumbers = () => {
         const pages = [];
         const maxVisible = 5;
@@ -153,182 +150,106 @@ const AllParcels = () => {
         return pages;
     };
 
-    // ---- Selection Handlers ----
     const handleSelectAll = (e) => {
         if (e.target.checked) {
-            setSelectedIds(paginatedParcels.map(p => p._id));
+            setSelectedIds(paginatedParcels.map((p) => p._id));
         } else {
             setSelectedIds([]);
+            setConfirmBulkDelete(false);
         }
     };
+
     const handleSelectRow = (id) => {
-        setSelectedIds(prev => prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]);
+        setSelectedIds((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]));
     };
 
-    // ---- Bulk Actions ----
     const handleBulkCancel = async () => {
-        if (!window.confirm(`Are you sure you want to cancel/delete ${selectedIds.length} parcels?`)) return;
         try {
-            await Promise.all(selectedIds.map(id => axiosSecure.delete(`/parcels/${id}`)));
+            await Promise.all(selectedIds.map((id) => axiosSecure.delete(`/parcels/${id}`)));
             setSelectedIds([]);
+            setConfirmBulkDelete(false);
+            showToast('success', 'Selected parcels removed.');
             fetchParcels();
         } catch (err) {
             console.error('Bulk delete failed:', err);
-            alert('Bulk action failed');
+            showToast('error', 'Bulk action failed.');
         }
     };
 
     const handleBulkAssign = async (e) => {
         e.preventDefault();
         if (!selectedRider || selectedIds.length === 0) return;
-        const rider = riders.find(r => r.email === selectedRider);
+        const rider = riders.find((r) => r.email === selectedRider);
         if (!rider) return;
 
         try {
-            await Promise.all(selectedIds.map(id => 
-                axiosSecure.put(`/parcels/${id}`, {
-                    assignedRider: rider.email,
-                    assignedRiderName: rider.name || rider.displayName,
-                    riderReward: calculateRiderReward(parcels.find(parcel => parcel._id === id) || {}),
-                    riderDecision: 'pending',
-                    status: 'assigned',
-                    assignedAt: new Date().toISOString(),
-                })
-            ));
+            await Promise.all(
+                selectedIds.map((id) =>
+                    axiosSecure.put(`/parcels/${id}`, {
+                        assignedRider: rider.email,
+                        assignedRiderName: rider.name || rider.displayName,
+                        riderReward: calculateRiderReward(parcels.find((parcel) => parcel._id === id) || {}),
+                        riderDecision: 'pending',
+                        status: 'assigned',
+                        assignedAt: new Date().toISOString(),
+                    })
+                )
+            );
             setBulkAssignModal(false);
             setSelectedIds([]);
+            showToast('success', `Assigned ${selectedIds.length} parcel(s) to ${rider.name || rider.displayName}.`);
             fetchParcels();
         } catch (err) {
             console.error('Bulk assign failed:', err);
-            alert('Bulk assignment failed');
+            showToast('error', 'Bulk assignment failed.');
         }
     };
 
-    // ---- Individual Handlers ----
     const handleUpdateParcel = async (e) => {
         e.preventDefault();
         const weight = parseFloat(editData.weight);
-        if (isNaN(weight) || weight <= 0) return;
-        const newCost = calculateDeliveryCost(selectedParcel.parcelType || 'small', selectedParcel.senderDistrict, selectedParcel.receiverDistrict, weight);
+        if (Number.isNaN(weight) || weight <= 0) {
+            showToast('error', 'Enter a valid parcel weight.');
+            return;
+        }
+        const newCost = calculateDeliveryCost(
+            selectedParcel.parcelType || 'small',
+            selectedParcel.senderDistrict,
+            selectedParcel.receiverDistrict,
+            weight
+        );
         try {
-            await axiosSecure.put(`/parcels/${selectedParcel._id}`, { parcelName: editData.parcelName, parcelWeight: weight, totalCost: newCost, price: newCost });
+            await axiosSecure.put(`/parcels/${selectedParcel._id}`, {
+                parcelName: editData.parcelName,
+                parcelWeight: weight,
+                totalCost: newCost,
+                price: newCost,
+            });
             setEditModal(false);
+            showToast('success', 'Parcel updated.');
             fetchParcels();
-        } catch (err) { console.error(err); }
+        } catch (err) {
+            console.error(err);
+            showToast('error', 'Failed to update parcel.');
+        }
     };
 
-    // ---- COD Settlement ----
     const handleConfirmCodPayment = async (parcelId) => {
         try {
             await axiosSecure.patch(`/parcels/${parcelId}/cod-payment`);
+            showToast('success', 'COD payment confirmed.');
             fetchParcels();
         } catch (err) {
             console.error('Failed to confirm COD payment:', err);
-            alert('Failed to confirm COD payment. Try again.');
+            showToast('error', 'Failed to confirm COD payment.');
         }
     };
 
-    const getStatusColor = (status) => {
-        switch (status?.toLowerCase()) {
-            case 'assigned': return 'bg-violet-100 text-violet-700 border-violet-200';
-            case 'accepted': return 'bg-cyan-100 text-cyan-700 border-cyan-200';
-            case 'pending': return 'bg-amber-100 text-amber-700 border-amber-200';
-            case 'shipped': return 'bg-blue-100 text-blue-700 border-blue-200';
-            case 'delivered': return 'bg-emerald-100 text-emerald-700 border-emerald-200';
-            case 'cancelled': return 'bg-red-100 text-red-700 border-red-200';
-            default: return 'bg-gray-100 text-gray-700 border-gray-200';
-        }
-    };
-    const getPaymentStatusColor = (paymentStatus) => {
-        switch (paymentStatus?.toLowerCase()) {
-            case 'paid': return 'bg-emerald-100 text-emerald-700 border-emerald-200';
-            case 'pending': return 'bg-amber-100 text-amber-700 border-amber-200';
-            case 'failed': return 'bg-red-100 text-red-700 border-red-200';
-            default: return 'bg-gray-100 text-gray-700 border-gray-200';
-        }
-    };
-
-    const statusFilterCards = [
-        {
-            key: 'all',
-            label: 'All Parcels',
-            count: parcels.length,
-            icon: (
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                </svg>
-            ),
-            colors: {
-                bg: 'bg-white',
-                activeBg: 'bg-[#03373D]',
-                shadow: 'shadow-sm',
-                activeShadow: 'shadow-xs',
-                iconBg: 'bg-[#03373D]/10',
-                iconColor: 'text-[#03373D]',
-                activeIconBg: 'bg-white/20',
-                activeIconColor: 'text-white',
-            },
-        },
-        {
-            key: 'pending',
-            label: 'Pending',
-            count: parcels.filter(p => p.status?.toLowerCase() === 'pending').length,
-            icon: (
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-            ),
-            colors: {
-                bg: 'bg-white',
-                activeBg: 'bg-amber-400',
-                shadow: 'shadow-sm',
-                activeShadow: 'shadow-xs',
-                iconBg: 'bg-amber-100',
-                iconColor: 'text-amber-600',
-                activeIconBg: 'bg-white/20',
-                activeIconColor: 'text-white',
-            },
-        },
-        {
-            key: 'shipped',
-            label: 'Shipped',
-            count: parcels.filter(p => p.status?.toLowerCase() === 'shipped').length,
-            icon: (
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                </svg>
-            ),
-            colors: {
-                bg: 'bg-white',
-                activeBg: 'bg-sky-500',
-                shadow: 'shadow-sm',
-                activeShadow: 'shadow-xs',
-                iconBg: 'bg-sky-100',
-                iconColor: 'text-sky-600',
-                activeIconBg: 'bg-white/20',
-                activeIconColor: 'text-white',
-            },
-        },
-        {
-            key: 'delivered',
-            label: 'Delivered',
-            count: parcels.filter(p => p.status?.toLowerCase() === 'delivered').length,
-            icon: (
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-            ),
-            colors: {
-                bg: 'bg-white',
-                activeBg: 'bg-emerald-500',
-                shadow: 'shadow-sm',
-                activeShadow: 'shadow-xs',
-                iconBg: 'bg-emerald-100',
-                iconColor: 'text-emerald-600',
-                activeIconBg: 'bg-white/20',
-                activeIconColor: 'text-white',
-            },
-        },
+    const statusCards = [
+        { key: 'all', label: 'All Parcels', count: parcels.length, activeClass: 'bg-[#03373D] text-white border-[#03373D]' },
+        { key: 'pending', label: 'Pending', count: parcels.filter((p) => p.status?.toLowerCase() === 'pending').length, activeClass: 'bg-amber-500 text-white border-amber-500' },
+        { key: 'shipped', label: 'Shipped', count: parcels.filter((p) => p.status?.toLowerCase() === 'shipped').length, activeClass: 'bg-sky-600 text-white border-sky-600' },
+        { key: 'delivered', label: 'Delivered', count: parcels.filter((p) => p.status?.toLowerCase() === 'delivered').length, activeClass: 'bg-emerald-600 text-white border-emerald-600' },
     ];
 
     if (loading) {
@@ -336,452 +257,580 @@ const AllParcels = () => {
     }
 
     return (
-        <div className="space-y-6 relative">
+        <div className="space-y-5 relative">
+            {toast.show && (
+                <div className={`fixed top-6 right-6 z-50 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium ${
+                    toast.type === 'success'
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-red-50 text-red-700 border-red-200'
+                }`}>
+                    {toast.message}
+                </div>
+            )}
+
             {/* Bulk Action Bar */}
             {selectedIds.length > 0 && (
-                <div className="fixed bottom-4 sm:bottom-10 left-1/2 -translate-x-1/2 z-[9999] bg-[#03373D] text-white p-3 sm:px-8 sm:py-4 rounded-2xl sm:rounded-3xl shadow-2xl flex items-center gap-2 flex-wrap sm:flex-nowrap sm:gap-8 animate-in slide-in-from-bottom-5 w-[95%] sm:w-auto max-w-xl justify-center sm:justify-start">
-                    <div className="flex items-center gap-3">
-                         <span className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-semibold text-sm tabular-nums">{selectedIds.length}</span>
-                         <span className="hidden sm:inline text-xs font-medium text-white/75">Selected</span>
+                <div className="fixed bottom-4 sm:bottom-8 left-1/2 -translate-x-1/2 z-40 bg-[#03373D] text-white px-4 py-3 rounded-2xl shadow-xl flex flex-wrap items-center justify-center gap-3 w-[94%] sm:w-auto max-w-xl">
+                    <div className="flex items-center gap-2">
+                        <span className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center font-semibold text-xs tabular-nums">
+                            {selectedIds.length}
+                        </span>
+                        <span className="text-xs font-medium text-white/80">selected</span>
                     </div>
-                    <div className="hidden sm:block h-6 w-px bg-white/10"></div>
-                    <div className="flex items-center gap-2 sm:gap-3">
-                        <button 
+                    <div className="h-5 w-px bg-white/15 hidden sm:block" />
+                    <div className="flex items-center gap-2">
+                        <button
+                            type="button"
                             onClick={() => { setSelectedRider(''); setBulkAssignModal(true); }}
-                            className="bg-emerald-400 text-[#03373D] px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold hover:bg-emerald-300 transition-colors duration-150 cursor-pointer flex items-center gap-1.5 sm:gap-2"
+                            className="bg-emerald-400 text-[#03373D] px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-emerald-300 cursor-pointer"
                         >
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4"/></svg>
-                            <span className="sm:inline">Assign</span>
+                            Assign Rider
                         </button>
-                        <button 
-                            onClick={handleBulkCancel}
-                            className="bg-rose-500/10 text-rose-300 border border-rose-500/20 px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold hover:bg-rose-500 hover:text-white transition-colors duration-150 cursor-pointer flex items-center gap-1.5 sm:gap-2"
-                        >
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                            <span className="sm:inline">Cancel</span>
-                        </button>
+                        {confirmBulkDelete ? (
+                            <>
+                                <button
+                                    type="button"
+                                    onClick={handleBulkCancel}
+                                    className="bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-red-700 cursor-pointer"
+                                >
+                                    Confirm Remove
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setConfirmBulkDelete(false)}
+                                    className="bg-white/10 text-white px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-white/20 cursor-pointer"
+                                >
+                                    Keep
+                                </button>
+                            </>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={() => setConfirmBulkDelete(true)}
+                                className="bg-red-500/20 text-red-200 border border-red-400/30 px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-red-600 hover:text-white cursor-pointer"
+                            >
+                                Remove
+                            </button>
+                        )}
                     </div>
-                    <button onClick={() => setSelectedIds([])} className="p-2 text-white/40 hover:text-white transition cursor-pointer">
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/></svg>
+                    <button
+                        type="button"
+                        onClick={() => { setSelectedIds([]); setConfirmBulkDelete(false); }}
+                        className="p-1.5 text-white/60 hover:text-white cursor-pointer"
+                        title="Clear selection"
+                    >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                        </svg>
                     </button>
                 </div>
             )}
 
-            {/* Page Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            {/* Header */}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <h1 className="text-2xl md:text-3xl font-semibold text-gray-900 tracking-tight">All Parcels</h1>
-                    <p className="text-sm text-gray-500 mt-1 font-medium italic">Manage every parcel currently in the system</p>
+                    <h1 className="text-2xl font-semibold text-gray-900">All Parcels</h1>
+                    <p className="mt-0.5 text-sm text-gray-500">Manage every parcel, rider assignment, and COD confirmation.</p>
                 </div>
-                <div className="text-sm text-gray-400 font-medium">
-                    Showing <span className="font-bold text-gray-700">{filteredParcels.length}</span> of <span className="font-bold text-gray-700">{parcels.length}</span> parcels
+                <div className="w-fit rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-medium text-gray-600 tabular-nums">
+                    {filteredParcels.length} of {parcels.length} shown
                 </div>
             </div>
 
             {/* Status Filter Cards */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                {statusFilterCards.map(card => {
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                {statusCards.map((card) => {
                     const isActive = filter === card.key;
                     return (
                         <button
                             key={card.key}
+                            type="button"
                             onClick={() => setFilter(card.key)}
-                            className={`relative p-5 rounded-2xl border transition-colors duration-150 cursor-pointer group ${
-                                isActive
-                                    ? `${card.colors.activeBg} ${card.colors.activeShadow} text-white scale-[1.02]`
-                                    : `${card.colors.bg} ${card.colors.shadow} hover:shadow-md hover:scale-[1.01]`
+                            className={`rounded-xl border p-4 text-left transition-colors duration-150 cursor-pointer ${
+                                isActive ? card.activeClass : 'bg-white border-gray-200 hover:border-gray-300'
                             }`}
                         >
-                            <div className="flex items-center gap-3">
-                                <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${
-                                    isActive
-                                        ? `${card.colors.activeIconBg} ${card.colors.activeIconColor}`
-                                        : `${card.colors.iconBg} ${card.colors.iconColor}`
-                                }`}>
-                                    {card.icon}
-                                </div>
-                                <div className="text-left">
-                                    <p className={`text-2xl font-semibold tabular-nums ${isActive ? 'text-white' : 'text-gray-900'}`}>{card.count}</p>
-                                    <p className={`text-xs font-medium ${isActive ? 'text-white/70' : 'text-gray-500'}`}>{card.label}</p>
-                                </div>
-                            </div>
+                            <p className={`text-xs font-medium ${isActive ? 'text-white/80' : 'text-gray-500'}`}>{card.label}</p>
+                            <p className={`mt-1 text-2xl font-semibold tabular-nums ${isActive ? 'text-white' : 'text-gray-900'}`}>{card.count}</p>
                         </button>
                     );
                 })}
             </div>
 
-            {/* Filter + Search Controls */}
-            <div className="rounded-2xl border border-gray-100 bg-white p-3 shadow-sm">
-                <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                        <span className="text-xs font-medium text-gray-500 whitespace-nowrap">Time range:</span>
-                        <div className="flex flex-wrap gap-1">
-                        {['all', 'today', '7days', 'month'].map((range) => (
-                             <button
-                                 key={range}
-                                 onClick={() => setDateFilter(range)}
-                                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 ${
-                                     dateFilter === range ? 'bg-[#03373D] text-white shadow-md' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
-                                 }`}
-                             >
-                                 {range}
-                             </button>
+            {/* Toolbar: Search + Time Range + Desktop Table/Card Toggle */}
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div className="flex flex-col sm:flex-row gap-3 flex-1">
+                    <div className="relative flex-1 max-w-md">
+                        <svg className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        <input
+                            type="text"
+                            placeholder="Search by parcel, sender, ID, or phone"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#03373D]/25 focus:border-[#03373D]"
+                        />
+                    </div>
+
+                    <div className="inline-flex flex-wrap items-center bg-white border border-gray-200 rounded-xl p-1 self-start">
+                        {[
+                            { id: 'all', label: 'All' },
+                            { id: 'today', label: 'Today' },
+                            { id: '7days', label: '7 Days' },
+                            { id: 'month', label: 'Month' },
+                        ].map((range) => (
+                            <button
+                                key={range.id}
+                                type="button"
+                                onClick={() => setDateFilter(range.id)}
+                                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                                    dateFilter === range.id ? 'bg-[#03373D] text-white' : 'text-gray-600 hover:text-gray-900'
+                                }`}
+                            >
+                                {range.label}
+                            </button>
                         ))}
-                        </div>
                     </div>
-                    <div className="relative w-full lg:max-w-sm">
-                        <svg className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                        <input type="text" placeholder="Search by Name, ID, or Phone..." value={search} onChange={e => setSearch(e.target.value)} className="w-full rounded-xl border border-gray-200 bg-gray-50 py-2.5 pl-10 pr-4 text-sm font-medium text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#03373D]/30"/>
-                    </div>
+                </div>
+
+                {/* Desktop Table / Card Toggle */}
+                <div className="hidden lg:inline-flex items-center bg-white border border-gray-200 rounded-xl p-1 self-end">
+                    <button
+                        type="button"
+                        onClick={() => setViewMode('table')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+                            viewMode === 'table' ? 'bg-[#03373D] text-white' : 'text-gray-600 hover:text-gray-900'
+                        }`}
+                    >
+                        Table
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setViewMode('card')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+                            viewMode === 'card' ? 'bg-[#03373D] text-white' : 'text-gray-600 hover:text-gray-900'
+                        }`}
+                    >
+                        Cards
+                    </button>
                 </div>
             </div>
 
-            {/* Table — Desktop */}
-            <div className="hidden lg:block bg-white rounded-3xl border border-gray-100 shadow-sm overflow-x-auto overflow-y-auto h-[calc(100vh-300px)]">
-                <div className="sticky top-0 z-20 grid grid-cols-[44px_repeat(7,minmax(0,1fr))] gap-4 px-6 py-3.5 bg-gray-50 border-b border-gray-200 text-xs font-medium text-gray-500 items-center min-w-[1100px]">
-                    <div className="flex justify-center">
-                         <input 
-                            type="checkbox" 
-                            onChange={handleSelectAll} 
-                            checked={paginatedParcels.length > 0 && paginatedParcels.every(p => selectedIds.includes(p._id))}
-                            className="w-4 h-4 rounded-lg accent-[#03373D] cursor-pointer"
-                        />
-                    </div>
-                    <div>Sender</div>
-                    <div>Receiver</div>
-                    <div>Route</div>
-                    <div>Value</div>
-                    <div>Payment</div>
-                    <div>Shipment</div>
-                    <div className="text-right">Actions</div>
+            {paginatedParcels.length === 0 ? (
+                <div className="rounded-2xl border border-gray-200 bg-white p-10 text-center">
+                    <p className="text-sm font-medium text-gray-700">No matching parcels found</p>
                 </div>
-
-                {paginatedParcels.length === 0 ? (
-                    <div className="p-20 text-center min-w-[1100px]">
-                         <p className="text-gray-500 text-sm font-medium">No matching parcels found</p>
-                    </div>
-                ) : (
-                    paginatedParcels.map(parcel => (
-                        <div key={parcel._id} className={`grid grid-cols-[44px_repeat(7,minmax(0,1fr))] gap-4 px-6 py-5 items-center border-b border-gray-50 transition group min-w-[1100px] ${selectedIds.includes(parcel._id) ? 'bg-[#03373D]/5' : 'hover:bg-gray-50/50'}`}>
-                            <div className="flex justify-center">
-                                <input 
-                                    type="checkbox" 
-                                    checked={selectedIds.includes(parcel._id)}
-                                    onChange={() => handleSelectRow(parcel._id)}
-                                    className="w-4 h-4 rounded-lg accent-[#03373D] cursor-pointer"
+            ) : (
+                <>
+                    {/* Mobile & Tablet: Always Card View; Desktop: Card View when toggled */}
+                    <div className={`${viewMode === 'card' ? 'block' : 'block lg:hidden'} space-y-3`}>
+                        <div className="flex items-center justify-between px-4 py-2.5 bg-white border border-gray-200 rounded-xl">
+                            <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-gray-700">
+                                <input
+                                    type="checkbox"
+                                    onChange={handleSelectAll}
+                                    checked={paginatedParcels.length > 0 && paginatedParcels.every((p) => selectedIds.includes(p._id))}
+                                    className="w-4 h-4 rounded accent-[#03373D] cursor-pointer"
                                 />
-                            </div>
-                            <div className="min-w-0">
-                                 <p className="text-sm font-bold text-gray-900 truncate">{parcel.senderName}</p>
-                                 <p className="text-xs text-gray-400 truncate">{parcel.email}</p>
-                            </div>
-                            <div className="min-w-0">
-                                 <p className="text-sm font-bold text-gray-900 truncate">{parcel.receiverName}</p>
-                                 <p className="text-xs text-gray-400 truncate">{parcel.receiverPhone}</p>
-                            </div>
-                            <div className="flex min-w-0 items-center gap-1.5 overflow-hidden">
-                                <span className="text-xs font-bold text-emerald-600 shrink-0">{parcel.senderDistrict}</span>
-                                <div className="w-6 h-px bg-gray-200 shrink-0"></div>
-                                <span className="text-xs font-bold text-blue-600 truncate">{parcel.receiverDistrict}</span>
-                            </div>
-                            <div className="min-w-0">
-                                <span className="text-sm font-bold text-gray-900">৳{parcel.totalCost || parcel.price}</span>
-                                <p className="text-[10px] text-gray-400 mt-1">{parcel.parcelWeight || parcel.weight} kg</p>
-                            </div>
-                            <div className="min-w-0">
-                                <span className={`px-2.5 py-0.5 rounded-md text-xs font-medium border ${getPaymentStatusColor(parcel.paymentStatus)}`}>
-                                    {parcel.paymentStatus || 'Unpaid'}
-                                </span>
-                            </div>
-                            <div className="min-w-0">
-                                <span className={`px-2.5 py-0.5 rounded-md text-xs font-medium border ${getStatusColor(parcel.status)}`}>
-                                    {parcel.status || 'Pending'}
-                                </span>
-                            </div>
-                            <div className="flex items-center justify-end gap-1.5 transition-opacity flex-wrap">
-                                <button onClick={() => { setSelectedParcel(parcel); setViewModal(true); }} className="w-8 h-8 flex items-center justify-center bg-gray-100 text-gray-500 hover:bg-[#03373D] hover:text-white rounded-lg transition cursor-pointer" title="Details"><svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button>
-                                <button onClick={() => { setSelectedParcel(parcel); setEditData({ parcelName: parcel.parcelName, weight: parcel.parcelWeight }); setEditModal(true); }} className="w-8 h-8 flex items-center justify-center bg-gray-100 text-[#03373D] hover:bg-[#03373D] hover:text-white rounded-lg transition cursor-pointer" title="Edit"><svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg></button>
-                                <button onClick={() => navigate('/dashboard/assign-parcels')} disabled={parcel.status === 'delivered' || !!parcel.assignedRider} className="w-8 h-8 flex items-center justify-center bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white rounded-lg transition disabled:opacity-20 cursor-pointer" title={parcel.assignedRider ? 'Already Assigned' : 'Assign Rider'}><svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg></button>
-                                {/* COD confirm button: delivered + unpaid + rider has collected cash */}
-                                {parcel.status?.toLowerCase() === 'delivered' &&
-                                 parcel.paymentStatus?.toLowerCase() !== 'paid' &&
-                                 parcel.riderCodStatus === 'collected' && (
-                                    <button
-                                        onClick={() => handleConfirmCodPayment(parcel._id)}
-                                        className="w-8 h-8 flex items-center justify-center bg-amber-100 text-amber-700 hover:bg-amber-500 hover:text-white rounded-lg transition cursor-pointer"
-                                        title="Confirm COD Payment Received"
-                                    >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                                    </button>
-                                )}
-                            </div>
+                                Select all on page
+                            </label>
+                            <span className="text-xs text-gray-500 tabular-nums">{filteredParcels.length} parcels</span>
                         </div>
-                    ))
-                )}
 
-                {/* Pagination */}
-                {totalPages > 1 && (
-                    <div className="flex items-center justify-between px-6 py-4 bg-gray-50 border-t border-gray-100 min-w-[1100px]">
-                        <p className="text-xs text-gray-500 font-medium tabular-nums">Page {currentPage} of {totalPages}</p>
-                        <div className="flex items-center gap-1">
-                            {getPageNumbers().map(page => (
-                                <button
-                                    key={page}
-                                    onClick={() => setCurrentPage(page)}
-                                    className={`w-9 h-9 rounded-xl text-xs font-semibold tabular-nums transition-colors duration-150 cursor-pointer ${
-                                        page === currentPage ? 'bg-[#03373D] text-white' : 'text-gray-500 hover:bg-gray-100'
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {paginatedParcels.map((parcel) => (
+                                <div
+                                    key={parcel._id}
+                                    className={`rounded-2xl border p-4 space-y-3 bg-white transition-colors ${
+                                        selectedIds.includes(parcel._id) ? 'border-[#03373D] bg-[#03373D]/[0.02]' : 'border-gray-200'
                                     }`}
                                 >
-                                    {page}
-                                </button>
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div className="flex items-start gap-2.5 min-w-0">
+                                            <input
+                                                type="checkbox"
+                                                checked={selectedIds.includes(parcel._id)}
+                                                onChange={() => handleSelectRow(parcel._id)}
+                                                className="w-4 h-4 mt-1 rounded accent-[#03373D] cursor-pointer shrink-0"
+                                            />
+                                            <div className="min-w-0">
+                                                <div className="flex flex-wrap items-center gap-1.5">
+                                                    <span className="text-xs font-mono text-gray-400">#{parcel._id.slice(-6)}</span>
+                                                    <span className={`rounded-full border px-2 py-0.5 text-[11px] font-medium capitalize ${getStatusColor(parcel.status)}`}>
+                                                        {parcel.status || 'Pending'}
+                                                    </span>
+                                                    <span className={`rounded-full border px-2 py-0.5 text-[11px] font-medium capitalize ${getPaymentStatusColor(parcel.paymentStatus)}`}>
+                                                        {parcel.paymentStatus || 'Unpaid'}
+                                                    </span>
+                                                </div>
+                                                <p className="mt-1 font-semibold text-gray-900 truncate">{parcel.parcelName || parcel.senderName}</p>
+                                            </div>
+                                        </div>
+                                        <div className="text-right shrink-0">
+                                            <p className="text-sm font-bold text-gray-900 tabular-nums">৳{parcel.totalCost || parcel.price}</p>
+                                            <p className="text-[11px] text-gray-400 tabular-nums">{parcel.parcelWeight || parcel.weight} kg</p>
+                                        </div>
+                                    </div>
+
+                                    <div className="rounded-xl bg-gray-50 border border-gray-100 px-3 py-2 flex items-center justify-between text-xs">
+                                        <span className="font-medium text-gray-800 truncate">{parcel.senderDistrict}</span>
+                                        <span className="text-gray-400 px-2">→</span>
+                                        <span className="font-medium text-gray-800 truncate">{parcel.receiverDistrict}</span>
+                                    </div>
+
+                                    <div className="grid grid-cols-2 gap-2 text-xs">
+                                        <div className="min-w-0">
+                                            <p className="text-gray-400">Sender</p>
+                                            <p className="font-medium text-gray-800 truncate">{parcel.senderName}</p>
+                                        </div>
+                                        <div className="min-w-0">
+                                            <p className="text-gray-400">Receiver</p>
+                                            <p className="font-medium text-gray-800 truncate">{parcel.receiverName}</p>
+                                            {parcel.receiverPhone && (
+                                                <a href={`tel:${parcel.receiverPhone}`} className="text-[#03373D] hover:underline tabular-nums">
+                                                    {parcel.receiverPhone}
+                                                </a>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    <div className="pt-2.5 border-t border-gray-100 flex flex-wrap items-center gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => { setSelectedParcel(parcel); setViewModal(true); }}
+                                            className="flex-1 py-1.5 rounded-lg border border-gray-200 text-xs font-medium text-gray-700 hover:bg-gray-50 cursor-pointer"
+                                        >
+                                            Details
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => { setSelectedParcel(parcel); setEditData({ parcelName: parcel.parcelName, weight: parcel.parcelWeight }); setEditModal(true); }}
+                                            className="flex-1 py-1.5 rounded-lg border border-gray-200 text-xs font-medium text-[#03373D] hover:bg-gray-50 cursor-pointer"
+                                        >
+                                            Edit
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => navigate('/dashboard/assign-parcels')}
+                                            disabled={parcel.status === 'delivered' || !!parcel.assignedRider}
+                                            className="flex-1 py-1.5 rounded-lg bg-[#03373D] text-xs font-medium text-white hover:bg-[#025a63] disabled:opacity-35 cursor-pointer"
+                                        >
+                                            Assign
+                                        </button>
+                                        {parcel.status?.toLowerCase() === 'delivered' &&
+                                            parcel.paymentStatus?.toLowerCase() !== 'paid' &&
+                                            parcel.riderCodStatus === 'collected' && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleConfirmCodPayment(parcel._id)}
+                                                    className="w-full py-1.5 rounded-lg bg-amber-500 text-xs font-semibold text-white hover:bg-amber-600 cursor-pointer"
+                                                >
+                                                    Confirm COD Payment
+                                                </button>
+                                            )}
+                                    </div>
+                                </div>
                             ))}
                         </div>
                     </div>
-                )}
-            </div>
 
-            {/* Card List — Mobile / Tablet */}
-            <div className="lg:hidden bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden flex flex-col" style={{height: 'calc(100vh - 300px)'}}>
-                {/* Select-all bar */}
-                <div className="flex items-center justify-between px-4 py-3 bg-gray-50 border-b border-gray-100 shrink-0">
-                    <label className="flex items-center gap-2 cursor-pointer">
-                        <input
-                            type="checkbox"
-                            onChange={handleSelectAll}
-                            checked={paginatedParcels.length > 0 && paginatedParcels.every(p => selectedIds.includes(p._id))}
-                            className="w-4 h-4 rounded accent-[#03373D] cursor-pointer"
-                        />
-                        <span className="text-xs font-black text-gray-500 uppercase tracking-widest">Select All</span>
-                    </label>
-                    <span className="text-[10px] font-bold text-gray-400 bg-white border border-gray-100 px-2 py-1 rounded-lg">
-                        {filteredParcels.length} parcels
-                    </span>
-                </div>
-
-                {/* Scrollable cards */}
-                <div className="flex-1 overflow-y-auto p-4 space-y-3">
-                    {paginatedParcels.length === 0 ? (
-                        <div className="flex items-center justify-center h-full">
-                            <p className="text-gray-500 text-sm font-medium">No matching parcels found</p>
-                        </div>
-                    ) : (
-                        paginatedParcels.map(parcel => (
-                            <div
-                                key={parcel._id}
-                                className={`rounded-2xl p-4 border transition-colors flex flex-col gap-3 ${selectedIds.includes(parcel._id) ? 'bg-[#03373D]/5 border-[#03373D]/30' : 'bg-white border-gray-100 shadow-sm'}`}
-                            >
-                                {/* Top row: checkbox + names + price */}
-                                <div className="flex items-start gap-3">
-                                    <input
-                                        type="checkbox"
-                                        checked={selectedIds.includes(parcel._id)}
-                                        onChange={() => handleSelectRow(parcel._id)}
-                                        className="w-4 h-4 rounded accent-[#03373D] cursor-pointer mt-1 shrink-0"
-                                    />
-                                    <div className="flex-1 min-w-0">
-                                        <div className="flex items-start justify-between gap-2">
-                                            <div className="min-w-0">
-                                                <p className="text-sm font-black text-gray-900 truncate">{parcel.senderName}</p>
-                                                <p className="text-[10px] text-gray-400 truncate">{parcel.email}</p>
-                                            </div>
-                                            <div className="text-right shrink-0">
-                                                <p className="text-sm font-black text-gray-900">৳{parcel.totalCost || parcel.price}</p>
-                                                <p className="text-[10px] text-gray-400">{parcel.parcelWeight || parcel.weight} kg</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Detail grid */}
-                                <div className="grid grid-cols-2 gap-x-4 gap-y-2 pt-3 border-t border-gray-100 pl-7">
-                                    <div>
-                                        <p className="text-[9px] font-black text-gray-400 uppercase tracking-wider">Receiver</p>
-                                        <p className="text-xs font-bold text-gray-800 truncate">{parcel.receiverName}</p>
-                                        <p className="text-[10px] text-gray-400 truncate">{parcel.receiverPhone}</p>
-                                    </div>
-                                    <div>
-                                        <p className="text-[9px] font-black text-gray-400 uppercase tracking-wider">Route</p>
-                                        <div className="flex items-center gap-1 flex-wrap">
-                                            <span className="text-[10px] font-bold text-emerald-600">{parcel.senderDistrict}</span>
-                                            <svg className="w-3 h-3 text-gray-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
-                                            <span className="text-[10px] font-bold text-blue-600">{parcel.receiverDistrict}</span>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <p className="text-[9px] font-black text-gray-400 uppercase tracking-wider">Payment</p>
-                                        <span className={`inline-block px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-widest border ${getPaymentStatusColor(parcel.paymentStatus)}`}>
-                                            {parcel.paymentStatus || 'Unpaid'}
-                                        </span>
-                                    </div>
-                                    <div>
-                                        <p className="text-[9px] font-black text-gray-400 uppercase tracking-wider">Status</p>
-                                        <span className={`inline-block px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-widest border ${getStatusColor(parcel.status)}`}>
-                                            {parcel.status || 'Pending'}
-                                        </span>
-                                    </div>
-                                </div>
-
-                                {/* Action buttons */}
-                                <div className="flex gap-2 pt-2 pl-7 flex-wrap">
-                                    <button
-                                        onClick={() => { setSelectedParcel(parcel); setViewModal(true); }}
-                                        className="flex-1 py-2 bg-gray-50 border border-gray-200 text-gray-600 hover:bg-gray-100 rounded-xl text-xs font-black uppercase tracking-wider cursor-pointer transition"
-                                    >Details</button>
-                                    <button
-                                        onClick={() => { setSelectedParcel(parcel); setEditData({ parcelName: parcel.parcelName, weight: parcel.parcelWeight }); setEditModal(true); }}
-                                        className="flex-1 py-2 bg-gray-50 border border-gray-200 text-[#03373D] hover:bg-[#03373D] hover:text-white hover:border-[#03373D] rounded-xl text-xs font-black uppercase tracking-wider cursor-pointer transition"
-                                    >Edit</button>
-                                    <button
-                                        onClick={() => navigate('/dashboard/assign-parcels')}
-                                        disabled={parcel.status === 'delivered' || !!parcel.assignedRider}
-                                        className="flex-1 py-2 bg-emerald-50 border border-emerald-100 text-emerald-600 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 rounded-xl text-xs font-black uppercase tracking-wider cursor-pointer transition disabled:opacity-30"
-                                    >Assign</button>
-                                    {/* COD Settlement button */}
-                                    {parcel.status?.toLowerCase() === 'delivered' &&
-                                     parcel.paymentStatus?.toLowerCase() !== 'paid' &&
-                                     parcel.riderCodStatus === 'collected' && (
-                                        <button
-                                            onClick={() => handleConfirmCodPayment(parcel._id)}
-                                            className="w-full py-2 bg-amber-50 border border-amber-200 text-amber-700 hover:bg-amber-500 hover:text-white hover:border-amber-500 rounded-xl text-xs font-black uppercase tracking-wider cursor-pointer transition flex items-center justify-center gap-1.5"
+                    {/* Desktop Default Table View */}
+                    {viewMode === 'table' && (
+                        <div className="hidden lg:block bg-white rounded-xl border border-gray-200 overflow-x-auto">
+                            <table className="w-full text-left min-w-[980px]">
+                                <thead className="bg-gray-50 border-b border-gray-200 text-xs font-medium text-gray-500">
+                                    <tr>
+                                        <th className="py-3 pl-5 w-10">
+                                            <input
+                                                type="checkbox"
+                                                onChange={handleSelectAll}
+                                                checked={paginatedParcels.length > 0 && paginatedParcels.every((p) => selectedIds.includes(p._id))}
+                                                className="w-4 h-4 rounded accent-[#03373D] cursor-pointer"
+                                            />
+                                        </th>
+                                        <th className="py-3 px-4">Sender</th>
+                                        <th className="py-3 px-4">Receiver</th>
+                                        <th className="py-3 px-4">Route</th>
+                                        <th className="py-3 px-4">Cost & Weight</th>
+                                        <th className="py-3 px-4">Payment</th>
+                                        <th className="py-3 px-4">Status</th>
+                                        <th className="py-3 pr-5 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-100 text-sm">
+                                    {paginatedParcels.map((parcel) => (
+                                        <tr
+                                            key={parcel._id}
+                                            className={`transition-colors ${selectedIds.includes(parcel._id) ? 'bg-[#03373D]/[0.03]' : 'hover:bg-gray-50'}`}
                                         >
-                                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                                            Confirm COD Payment
-                                        </button>
-                                    )}
-                                </div>
-                            </div>
-                        ))
+                                            <td className="py-3.5 pl-5">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={selectedIds.includes(parcel._id)}
+                                                    onChange={() => handleSelectRow(parcel._id)}
+                                                    className="w-4 h-4 rounded accent-[#03373D] cursor-pointer"
+                                                />
+                                            </td>
+                                            <td className="py-3.5 px-4">
+                                                <p className="font-semibold text-gray-900 truncate max-w-40">{parcel.senderName}</p>
+                                                <p className="text-xs text-gray-400 truncate max-w-40">{parcel.email}</p>
+                                            </td>
+                                            <td className="py-3.5 px-4">
+                                                <p className="font-medium text-gray-900 truncate max-w-40">{parcel.receiverName}</p>
+                                                <p className="text-xs text-gray-400 tabular-nums">{parcel.receiverPhone}</p>
+                                            </td>
+                                            <td className="py-3.5 px-4 text-xs font-medium text-gray-800 whitespace-nowrap">
+                                                {parcel.senderDistrict} → {parcel.receiverDistrict}
+                                            </td>
+                                            <td className="py-3.5 px-4 tabular-nums">
+                                                <p className="font-semibold text-gray-900">৳{parcel.totalCost || parcel.price}</p>
+                                                <p className="text-xs text-gray-400">{parcel.parcelWeight || parcel.weight} kg</p>
+                                            </td>
+                                            <td className="py-3.5 px-4">
+                                                <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${getPaymentStatusColor(parcel.paymentStatus)}`}>
+                                                    {parcel.paymentStatus || 'Unpaid'}
+                                                </span>
+                                            </td>
+                                            <td className="py-3.5 px-4">
+                                                <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${getStatusColor(parcel.status)}`}>
+                                                    {parcel.status || 'Pending'}
+                                                </span>
+                                            </td>
+                                            <td className="py-3.5 pr-5 text-right">
+                                                <div className="inline-flex items-center gap-1.5">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => { setSelectedParcel(parcel); setViewModal(true); }}
+                                                        className="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-xs font-medium text-gray-700 hover:bg-gray-50 cursor-pointer"
+                                                    >
+                                                        Details
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => { setSelectedParcel(parcel); setEditData({ parcelName: parcel.parcelName, weight: parcel.parcelWeight }); setEditModal(true); }}
+                                                        className="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-xs font-medium text-[#03373D] hover:bg-gray-50 cursor-pointer"
+                                                    >
+                                                        Edit
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => navigate('/dashboard/assign-parcels')}
+                                                        disabled={parcel.status === 'delivered' || !!parcel.assignedRider}
+                                                        className="px-2.5 py-1.5 rounded-lg bg-[#03373D] text-xs font-medium text-white hover:bg-[#025a63] disabled:opacity-35 cursor-pointer"
+                                                    >
+                                                        Assign
+                                                    </button>
+                                                    {parcel.status?.toLowerCase() === 'delivered' &&
+                                                        parcel.paymentStatus?.toLowerCase() !== 'paid' &&
+                                                        parcel.riderCodStatus === 'collected' && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => handleConfirmCodPayment(parcel._id)}
+                                                                className="px-2.5 py-1.5 rounded-lg bg-amber-500 text-xs font-semibold text-white hover:bg-amber-600 cursor-pointer"
+                                                            >
+                                                                COD
+                                                            </button>
+                                                        )}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
                     )}
-                </div>
 
-                {/* Mobile Pagination */}
-                {totalPages > 1 && (
-                    <div className="flex items-center justify-center gap-1 px-4 py-3 bg-gray-50 border-t border-gray-100 shrink-0">
-                        {getPageNumbers().map(page => (
-                            <button
-                                key={page}
-                                onClick={() => setCurrentPage(page)}
-                                className={`w-9 h-9 rounded-xl text-xs font-semibold tabular-nums transition-colors duration-150 cursor-pointer ${page === currentPage ? 'bg-[#03373D] text-white' : 'text-gray-500 hover:bg-gray-100'}`}
-                            >{page}</button>
-                        ))}
-                    </div>
-                )}
-            </div>
+                    {/* Pagination */}
+                    {totalPages > 1 && (
+                        <div className="flex items-center justify-between px-4 py-3 bg-white border border-gray-200 rounded-xl">
+                            <p className="text-xs text-gray-500 font-medium tabular-nums">Page {currentPage} of {totalPages}</p>
+                            <div className="flex items-center gap-1">
+                                {getPageNumbers().map((page) => (
+                                    <button
+                                        key={page}
+                                        type="button"
+                                        onClick={() => setCurrentPage(page)}
+                                        className={`w-8 h-8 rounded-lg text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
+                                            page === currentPage ? 'bg-[#03373D] text-white' : 'text-gray-600 hover:bg-gray-100'
+                                        }`}
+                                    >
+                                        {page}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </>
+            )}
 
-            {/* Modals remain the same... */}
+            {/* Bulk Assign Modal */}
             {bulkAssignModal && (
-                <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in transition-all">
-                    <div className="bg-white rounded-[2.5rem] w-full max-w-md overflow-hidden shadow-2xl animate-in zoom-in duration-300 flex flex-col max-h-[90vh]">
-                        <div className="p-6 sm:p-8 bg-emerald-50 border-b border-emerald-100 text-center shrink-0">
-                            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-emerald-500 rounded-2xl sm:rounded-3xl flex items-center justify-center text-white mx-auto mb-4 shadow-xl shadow-emerald-500/30">
-                                <svg className="w-6 h-6 sm:w-8 sm:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+                    <div className="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-xl border border-gray-200">
+                        <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                            <div>
+                                <h2 className="text-base font-semibold text-gray-900">Bulk Rider Dispatch</h2>
+                                <p className="text-xs text-gray-500">Assigning {selectedIds.length} parcels to one rider</p>
                             </div>
-                            <h2 className="text-lg sm:text-xl font-black uppercase tracking-widest text-[#03373D]">Bulk fleet dispatch</h2>
-                            <p className="text-[10px] text-emerald-600 font-bold uppercase mt-1 tracking-tighter">Assigning {selectedIds.length} parcels to one rider</p>
-                        </div>
-                        <form onSubmit={handleBulkAssign} className="p-6 sm:p-10 space-y-6 sm:space-y-8 overflow-y-auto">
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Fleet Partner</label>
-                                <select 
-                                    value={selectedRider}
-                                    onChange={(e) => setSelectedRider(e.target.value)}
-                                    className="w-full px-6 py-4.5 rounded-2xl border border-gray-100 bg-gray-50 text-sm font-bold text-gray-800 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 cursor-pointer shadow-inner"
-                                >
-                                    <option value="">Choose partner...</option>
-                                    {riders.map(r => <option key={r._id} value={r.email}>{r.name || r.displayName}</option>)}
-                                </select>
-                            </div>
-                            <div className="flex gap-4">
-                                <button type="button" onClick={() => setBulkAssignModal(false)} className="flex-1 py-4 text-xs font-black uppercase text-gray-300 tracking-widest hover:text-gray-500 transition cursor-pointer">Abort</button>
-                                <button type="submit" disabled={!selectedRider} className="flex-2 py-4 bg-[#03373D] text-white text-xs font-black uppercase tracking-widest rounded-2xl shadow-xl hover:scale-[1.02] disabled:opacity-50 transition cursor-pointer">Dispatch Fleet</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )}
-
-            {viewModal && selectedParcel && (
-                <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
-                    <div className="bg-white rounded-[2.5rem] w-full max-w-2xl overflow-hidden shadow-2xl">
-                        <div className="p-6 sm:p-8 flex justify-between items-start shrink-0 border-b border-gray-50">
-                             <div className="min-w-0 pr-4">
-                                 <h2 className="text-xl sm:text-2xl font-black text-gray-900 truncate">{selectedParcel.parcelName}</h2>
-                                 <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest truncate">ID: {selectedParcel._id}</p>
-                             </div>
-                             <button onClick={() => setViewModal(false)} className="p-2.5 sm:p-3 bg-gray-50 rounded-xl sm:rounded-2xl hover:bg-gray-100 cursor-pointer transition shrink-0"><svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/></svg></button>
-                        </div>
-                        <div className="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10 overflow-y-auto">
-                            <div className="space-y-6">
-                                <div className="space-y-2">
-                                     <p className="text-[10px] font-black text-[#03373D] uppercase tracking-widest">Financials</p>
-                                     <div className="p-5 bg-emerald-50 rounded-2xl border border-emerald-100">
-                                         <p className="text-3xl font-black text-[#03373D]">৳{selectedParcel.totalCost || selectedParcel.price}</p>
-                                         <p className="text-[10px] font-bold text-emerald-600 uppercase">Paid Total</p>
-                                     </div>
-                                </div>
-                                <div className="space-y-2">
-                                     <p className="text-[10px] font-black text-[#03373D] uppercase tracking-widest">Route Analysis</p>
-                                     <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100 flex items-center justify-between text-center overflow-hidden">
-                                         <div className="shrink-0"><p className="text-sm font-black">{selectedParcel.senderDistrict}</p><p className="text-[8px] font-bold text-gray-400 uppercase">Origin</p></div>
-                                         <div className="w-12 h-px border-t border-dashed border-gray-300 shrink-0 mx-2"></div>
-                                         <div className="shrink-0"><p className="text-sm font-black">{selectedParcel.receiverDistrict}</p><p className="text-[8px] font-bold text-gray-400 uppercase">Terminal</p></div>
-                                     </div>
-                                </div>
-                            </div>
-                            <div className="space-y-6">
-                                <div className="p-6 bg-gray-50 rounded-2xl border border-gray-100 space-y-4">
-                                     <div className="space-y-1">
-                                         <p className="text-[10px] font-black uppercase text-gray-400 tracking-widest">Consignor</p>
-                                         <p className="text-sm font-bold text-gray-900 leading-none">{selectedParcel.senderName}</p>
-                                         <p className="text-[10px] font-bold text-gray-400">{selectedParcel.email}</p>
-                                     </div>
-                                     <div className="space-y-1">
-                                         <p className="text-[10px] font-black uppercase text-gray-400 tracking-widest">Consignee</p>
-                                         <p className="text-sm font-bold text-gray-900 leading-none">{selectedParcel.receiverName}</p>
-                                         <p className="text-[10px] font-bold text-gray-400">{selectedParcel.receiverPhone}</p>
-                                     </div>
-                                </div>
-                                <div className="space-y-1 flex justify-between items-center px-2 pt-2">
-                                    <p className="text-[10px] font-black uppercase text-gray-400 tracking-widest">Global Status</p>
-                                    <span className="px-3 py-1 bg-[#03373D] text-white rounded-lg text-[10px] uppercase font-black shadow-lg shadow-[#03373D]/20">{selectedParcel.status}</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            )}
-            
-            {editModal && selectedParcel && (
-                <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
-                    <div className="bg-white rounded-3xl w-full max-w-md overflow-hidden shadow-2xl animate-in slide-in-from-top-12 duration-300 border border-gray-100 flex flex-col max-h-[90vh]">
-                         <div className="p-5 sm:p-6 border-b border-gray-50 flex items-center justify-between shrink-0">
-                            <h2 className="text-lg font-black uppercase tracking-widest text-[#03373D]">Modify Metrics</h2>
-                            <button type="button" onClick={() => setEditModal(false)} className="text-gray-300 hover:text-gray-500 cursor-pointer transition p-1 rounded-lg hover:bg-gray-50 shrink-0">
-                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                            <button type="button" onClick={() => setBulkAssignModal(false)} className="text-gray-400 hover:text-gray-600 cursor-pointer">
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                </svg>
                             </button>
                         </div>
-                        <form onSubmit={handleUpdateParcel} className="p-5 sm:p-8 space-y-6 overflow-y-auto">
-                            <div className="space-y-4">
-                                <div className="space-y-1.5">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Parcel Contents</label>
-                                    <input type="text" value={editData.parcelName} onChange={(e) => setEditData({...editData, parcelName: e.target.value})} className="w-full px-5 py-4 rounded-2xl border border-gray-100 bg-gray-50 text-sm font-bold text-gray-700 outline-none focus:ring-4 focus:ring-[#03373D]/5 transition"/>
-                                </div>
-                                <div className="space-y-1.5">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Dead Weight (kg)</label>
-                                    <input type="number" step="0.1" value={editData.weight} onChange={(e) => setEditData({...editData, weight: e.target.value})} className="w-full px-5 py-4 rounded-2xl border border-gray-100 bg-gray-50 text-sm font-bold text-gray-700 outline-none focus:ring-4 focus:ring-[#03373D]/5 transition"/>
-                                </div>
-                                <div className="p-3 bg-amber-50 rounded-xl border border-amber-100 flex items-start gap-3">
-                                     <svg className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                                     <p className="text-[10px] text-amber-700 font-bold leading-tight">Billing will refresh upon save.</p>
-                                </div>
+                        <form onSubmit={handleBulkAssign} className="p-6 space-y-4">
+                            <label className="block">
+                                <span className="mb-1.5 block text-xs font-medium text-gray-600">Select Rider</span>
+                                <select
+                                    value={selectedRider}
+                                    onChange={(e) => setSelectedRider(e.target.value)}
+                                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#03373D]/25 cursor-pointer"
+                                >
+                                    <option value="">Choose rider...</option>
+                                    {riders.map((r) => (
+                                        <option key={r._id} value={r.email}>{r.name || r.displayName}</option>
+                                    ))}
+                                </select>
+                            </label>
+                            <div className="flex gap-2.5 pt-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setBulkAssignModal(false)}
+                                    className="flex-1 py-2.5 rounded-xl border border-gray-200 text-xs font-medium text-gray-700 hover:bg-gray-50 cursor-pointer"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={!selectedRider}
+                                    className="flex-1 py-2.5 rounded-xl bg-[#03373D] text-xs font-semibold text-white hover:bg-[#025a63] disabled:opacity-50 cursor-pointer"
+                                >
+                                    Dispatch
+                                </button>
                             </div>
-                            <button type="submit" className="w-full py-4 bg-[#03373D] text-white text-xs font-black uppercase tracking-widest rounded-2xl shadow-xl hover:scale-[1.01] active:scale-[0.98] transition cursor-pointer">Commit Changes</button>
                         </form>
                     </div>
                 </div>
             )}
 
+            {/* View Parcel Modal */}
+            {viewModal && selectedParcel && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+                    <div className="bg-white rounded-2xl w-full max-w-xl overflow-hidden shadow-xl border border-gray-200 flex flex-col max-h-[90vh]">
+                        <div className="bg-[#03373D] px-6 py-4 text-white flex items-center justify-between gap-4">
+                            <div className="min-w-0">
+                                <h2 className="text-lg font-semibold truncate">{selectedParcel.parcelName || 'Parcel Details'}</h2>
+                                <p className="text-xs text-white/70 font-mono truncate">ID: {selectedParcel._id}</p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setViewModal(false)}
+                                className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center hover:bg-white/20 cursor-pointer shrink-0"
+                            >
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-5 overflow-y-auto text-sm">
+                            <div className="space-y-4">
+                                <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4">
+                                    <p className="text-xs text-emerald-700 font-medium">Delivery Charge</p>
+                                    <p className="text-2xl font-bold text-[#03373D] tabular-nums mt-0.5">৳{selectedParcel.totalCost || selectedParcel.price}</p>
+                                    <p className="text-xs text-emerald-700 capitalize mt-1">Payment: {selectedParcel.paymentStatus || 'Unpaid'}</p>
+                                </div>
+                                <div className="rounded-xl bg-gray-50 border border-gray-100 p-3.5 flex items-center justify-between text-xs">
+                                    <div>
+                                        <p className="text-gray-400">Origin</p>
+                                        <p className="font-semibold text-gray-900">{selectedParcel.senderDistrict}</p>
+                                    </div>
+                                    <span className="text-gray-400">→</span>
+                                    <div className="text-right">
+                                        <p className="text-gray-400">Destination</p>
+                                        <p className="font-semibold text-gray-900">{selectedParcel.receiverDistrict}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="space-y-4">
+                                <div className="rounded-xl bg-gray-50 border border-gray-100 p-4 space-y-3">
+                                    <div>
+                                        <p className="text-xs text-gray-400">Sender</p>
+                                        <p className="font-medium text-gray-900">{selectedParcel.senderName}</p>
+                                        <p className="text-xs text-gray-500">{selectedParcel.email}</p>
+                                    </div>
+                                    <div className="pt-2 border-t border-gray-200">
+                                        <p className="text-xs text-gray-400">Receiver</p>
+                                        <p className="font-medium text-gray-900">{selectedParcel.receiverName}</p>
+                                        <p className="text-xs text-gray-500 tabular-nums">{selectedParcel.receiverPhone}</p>
+                                    </div>
+                                </div>
+                                <div className="flex items-center justify-between pt-1">
+                                    <span className="text-xs text-gray-500">Status</span>
+                                    <span className={`rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${getStatusColor(selectedParcel.status)}`}>
+                                        {selectedParcel.status || 'Pending'}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
 
+            {/* Edit Modal */}
+            {editModal && selectedParcel && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+                    <div className="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-xl border border-gray-200">
+                        <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                            <h2 className="text-base font-semibold text-gray-900">Edit Parcel</h2>
+                            <button type="button" onClick={() => setEditModal(false)} className="text-gray-400 hover:text-gray-600 cursor-pointer">
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                        <form onSubmit={handleUpdateParcel} className="p-6 space-y-4">
+                            <label className="block">
+                                <span className="mb-1.5 block text-xs font-medium text-gray-600">Parcel Name</span>
+                                <input
+                                    type="text"
+                                    value={editData.parcelName}
+                                    onChange={(e) => setEditData({ ...editData, parcelName: e.target.value })}
+                                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#03373D]/25"
+                                />
+                            </label>
+                            <label className="block">
+                                <span className="mb-1.5 block text-xs font-medium text-gray-600">Weight (kg)</span>
+                                <input
+                                    type="number"
+                                    step="0.1"
+                                    value={editData.weight}
+                                    onChange={(e) => setEditData({ ...editData, weight: e.target.value })}
+                                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#03373D]/25"
+                                />
+                            </label>
+                            <p className="text-xs text-amber-700 bg-amber-50 px-3 py-2 rounded-lg border border-amber-200">
+                                Delivery cost will recalculate automatically on save.
+                            </p>
+                            <div className="flex gap-2.5 pt-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setEditModal(false)}
+                                    className="flex-1 py-2.5 rounded-xl border border-gray-200 text-xs font-medium text-gray-700 hover:bg-gray-50 cursor-pointer"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    className="flex-1 py-2.5 rounded-xl bg-[#03373D] text-xs font-semibold text-white hover:bg-[#025a63] cursor-pointer"
+                                >
+                                    Save Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

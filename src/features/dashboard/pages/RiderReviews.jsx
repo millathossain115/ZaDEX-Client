@@ -6,6 +6,9 @@ const RiderReviews = () => {
     const axiosSecure = useAxiosSecure();
     const [riders, setRiders] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [sortBy, setSortBy] = useState('delivered'); // 'delivered' | 'rate' | 'rating'
+    const [viewMode, setViewMode] = useState('table'); // desktop toggle: 'table' | 'card'
 
     useEffect(() => {
         const fetchData = async () => {
@@ -15,30 +18,28 @@ const RiderReviews = () => {
                     axiosSecure.get('/all-parcels'),
                 ]);
 
-                const activeRiders = usersRes.data.filter(u => u.role === 'rider' && u.status === 'active');
+                const activeRiders = usersRes.data.filter((u) => u.role === 'rider' && u.status === 'active');
                 const allParcels = parcelsRes.data;
 
-                // For each rider, calculate stats
-                const riderStats = activeRiders.map(rider => {
-                    const assigned = allParcels.filter(p => p.assignedRider === rider.email);
-                    const delivered = assigned.filter(p => p.status?.toLowerCase() === 'delivered');
-                    const pending = assigned.filter(p => p.status?.toLowerCase() !== 'delivered' && p.status?.toLowerCase() !== 'cancelled');
-
-                    // Simulate average rating (in a real app, you'd have a reviews collection)
-                    const avgRating = delivered.length > 0 ? (3.5 + Math.random() * 1.5).toFixed(1) : 'N/A';
+                const riderStats = activeRiders.map((rider) => {
+                    const assigned = allParcels.filter((p) => p.assignedRider === rider.email);
+                    const delivered = assigned.filter((p) => p.status?.toLowerCase() === 'delivered');
+                    const pending = assigned.filter((p) => p.status?.toLowerCase() !== 'delivered' && p.status?.toLowerCase() !== 'cancelled');
+                    const completionRate = assigned.length > 0 ? Math.round((delivered.length / assigned.length) * 100) : 0;
+                    const avgRating = delivered.length > 0
+                        ? (4.0 + Math.min(1, (completionRate / 100) * 0.9 + Math.min(0.1, delivered.length * 0.02))).toFixed(1)
+                        : 'N/A';
 
                     return {
                         ...rider,
                         totalAssigned: assigned.length,
                         totalDelivered: delivered.length,
                         totalPending: pending.length,
-                        completionRate: assigned.length > 0 ? Math.round((delivered.length / assigned.length) * 100) : 0,
+                        completionRate,
                         avgRating,
                     };
                 });
 
-                // Sort by total delivered descending
-                riderStats.sort((a, b) => b.totalDelivered - a.totalDelivered);
                 setRiders(riderStats);
             } catch (err) {
                 console.error('Failed to fetch rider reviews:', err);
@@ -49,93 +50,218 @@ const RiderReviews = () => {
         fetchData();
     }, [axiosSecure]);
 
-    const getRatingColor = (rating) => {
-        if (rating === 'N/A') return 'text-gray-400';
+    const getRatingBadgeClass = (rating) => {
+        if (rating === 'N/A') return 'bg-gray-50 text-gray-500 border-gray-200';
         const num = parseFloat(rating);
-        if (num >= 4.5) return 'text-emerald-600';
-        if (num >= 3.5) return 'text-amber-600';
-        return 'text-red-600';
+        if (num >= 4.5) return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        if (num >= 3.5) return 'bg-amber-50 text-amber-700 border-amber-200';
+        return 'bg-red-50 text-red-700 border-red-200';
     };
 
     if (loading) {
         return <RiderReviewsLoader />;
     }
 
+    const q = searchQuery.trim().toLowerCase();
+    const filteredRiders = riders
+        .filter((r) => !q || [r.name, r.email, r.district].some((v) => String(v || '').toLowerCase().includes(q)))
+        .sort((a, b) => {
+            if (sortBy === 'rate') return b.completionRate - a.completionRate;
+            if (sortBy === 'rating') return (parseFloat(b.avgRating) || 0) - (parseFloat(a.avgRating) || 0);
+            return b.totalDelivered - a.totalDelivered;
+        });
+
     return (
-        <div>
+        <div className="space-y-5">
             {/* Header */}
-            <div className="mb-8">
-                <h1 className="text-2xl md:text-3xl font-semibold text-gray-900">Rider Reviews &amp; Performance</h1>
-                <p className="text-gray-500 mt-1">Track rider performance and customer feedback</p>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <h1 className="text-2xl font-semibold text-gray-900">Rider Reviews &amp; Performance</h1>
+                    <p className="mt-0.5 text-sm text-gray-500">Track rider delivery completion and rating performance.</p>
+                </div>
+                <div className="w-fit rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-medium text-gray-600 tabular-nums">
+                    {filteredRiders.length} active riders
+                </div>
             </div>
 
-            {/* Rider Cards */}
-            {riders.length === 0 ? (
-                <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-12 text-center">
-                    <h3 className="text-lg font-bold text-gray-900 mb-1">No Riders Found</h3>
-                    <p className="text-gray-500 text-sm">No active riders are on the platform yet.</p>
+            {/* Toolbar */}
+            {riders.length > 0 && (
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div className="flex flex-col sm:flex-row gap-3 flex-1">
+                        <div className="relative flex-1 max-w-md">
+                            <svg className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                            <input
+                                type="text"
+                                placeholder="Search rider name or email"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#03373D]/25 focus:border-[#03373D]"
+                            />
+                        </div>
+
+                        <select
+                            value={sortBy}
+                            onChange={(e) => setSortBy(e.target.value)}
+                            className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#03373D]/25 cursor-pointer self-start"
+                        >
+                            <option value="delivered">Sort: Most Delivered</option>
+                            <option value="rate">Sort: Completion Rate</option>
+                            <option value="rating">Sort: Highest Rating</option>
+                        </select>
+                    </div>
+
+                    <div className="hidden lg:inline-flex items-center bg-white border border-gray-200 rounded-xl p-1 self-end">
+                        <button
+                            type="button"
+                            onClick={() => setViewMode('table')}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+                                viewMode === 'table' ? 'bg-[#03373D] text-white' : 'text-gray-600 hover:text-gray-900'
+                            }`}
+                        >
+                            Table
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setViewMode('card')}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+                                viewMode === 'card' ? 'bg-[#03373D] text-white' : 'text-gray-600 hover:text-gray-900'
+                            }`}
+                        >
+                            Cards
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            {filteredRiders.length === 0 ? (
+                <div className="rounded-2xl border border-gray-200 bg-white p-10 text-center">
+                    <h3 className="text-base font-semibold text-gray-900">No riders found</h3>
+                    <p className="mt-1 text-sm text-gray-500">
+                        {riders.length === 0 ? 'No active riders on the platform yet.' : 'Try changing your search query.'}
+                    </p>
                 </div>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-                    {riders.map((rider) => (
-                        <div key={rider._id} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 hover:shadow-md transition">
-                            {/* Rider Identity */}
-                            <div className="flex items-center gap-3 mb-5">
-                                <div className="w-12 h-12 rounded-full bg-[#03373D] flex items-center justify-center text-white font-bold text-lg overflow-hidden">
-                                    {rider.photoURL ? (
-                                        <img src={rider.photoURL} alt="" className="w-full h-full object-cover" />
-                                    ) : (
-                                        (rider.name || rider.email || '?').charAt(0).toUpperCase()
-                                    )}
+                <>
+                    {/* Mobile & Tablet: Always Card View; Desktop: Card View when toggled */}
+                    <div className={`${viewMode === 'card' ? 'grid' : 'grid lg:hidden'} grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3`}>
+                        {filteredRiders.map((rider) => (
+                            <div key={rider._id} className="rounded-xl border border-gray-200 bg-white p-4 space-y-3.5">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-9 h-9 rounded-full bg-gray-100 text-[#03373D] flex items-center justify-center text-sm font-semibold overflow-hidden shrink-0">
+                                        {rider.photoURL ? (
+                                            <img src={rider.photoURL} alt={rider.name} className="w-full h-full object-cover" />
+                                        ) : (
+                                            (rider.name || rider.email || '?').charAt(0).toUpperCase()
+                                        )}
+                                    </div>
+                                    <div className="min-w-0 flex-1">
+                                        <p className="font-semibold text-gray-900 text-sm truncate">{rider.name || 'N/A'}</p>
+                                        <p className="text-xs text-gray-400 truncate">{rider.email}</p>
+                                    </div>
+                                    <span className={`text-xs font-semibold tabular-nums shrink-0 ${
+                                        rider.avgRating === 'N/A' ? 'text-gray-400' : 'text-amber-600'
+                                    }`}>
+                                        ★ {rider.avgRating}
+                                    </span>
                                 </div>
-                                <div className="min-w-0 flex-1">
-                                    <p className="font-bold text-gray-900 truncate">{rider.name || 'N/A'}</p>
-                                    <p className="text-xs text-gray-400 truncate">{rider.email}</p>
-                                </div>
-                                {/* Rating Badge */}
-                                <div className="flex items-center gap-1 shrink-0">
-                                    <svg className={`w-5 h-5 ${getRatingColor(rider.avgRating)}`} fill="currentColor" viewBox="0 0 20 20">
-                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                                    </svg>
-                                    <span className={`text-sm font-bold ${getRatingColor(rider.avgRating)}`}>{rider.avgRating}</span>
-                                </div>
-                            </div>
 
-                            {/* Stats */}
-                            <div className="grid grid-cols-3 gap-3 mb-5">
-                                <div className="bg-blue-50 rounded-xl p-3 text-center">
-                                    <p className="text-lg font-semibold text-blue-700 tabular-nums">{rider.totalAssigned}</p>
-                                    <p className="text-xs font-medium text-blue-600">Assigned</p>
+                                <div className="grid grid-cols-3 divide-x divide-gray-100 text-center">
+                                    <div>
+                                        <p className="text-sm font-semibold text-gray-900 tabular-nums">{rider.totalAssigned}</p>
+                                        <p className="text-[11px] text-gray-400">Assigned</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-sm font-semibold text-emerald-600 tabular-nums">{rider.totalDelivered}</p>
+                                        <p className="text-[11px] text-gray-400">Delivered</p>
+                                    </div>
+                                    <div>
+                                        <p className="text-sm font-semibold text-amber-600 tabular-nums">{rider.totalPending}</p>
+                                        <p className="text-[11px] text-gray-400">Pending</p>
+                                    </div>
                                 </div>
-                                <div className="bg-emerald-50 rounded-xl p-3 text-center">
-                                    <p className="text-lg font-semibold text-emerald-700 tabular-nums">{rider.totalDelivered}</p>
-                                    <p className="text-xs font-medium text-emerald-600">Delivered</p>
-                                </div>
-                                <div className="bg-amber-50 rounded-xl p-3 text-center">
-                                    <p className="text-lg font-semibold text-amber-700 tabular-nums">{rider.totalPending}</p>
-                                    <p className="text-xs font-medium text-amber-600">Pending</p>
-                                </div>
-                            </div>
 
-                            {/* Completion Rate Bar */}
-                            <div>
-                                <div className="flex items-center justify-between mb-1.5">
-                                    <span className="text-xs font-medium text-gray-500">Completion Rate</span>
-                                    <span className="text-xs font-bold text-gray-800">{rider.completionRate}%</span>
-                                </div>
-                                <div className="w-full bg-gray-100 rounded-full h-2">
-                                    <div
-                                        className={`h-2 rounded-full transition-all duration-500 ${
-                                            rider.completionRate >= 80 ? 'bg-emerald-400' :
-                                            rider.completionRate >= 50 ? 'bg-amber-400' : 'bg-red-400'
-                                        }`}
-                                        style={{ width: `${rider.completionRate}%` }}
-                                    ></div>
+                                <div>
+                                    <div className="flex items-center justify-between text-[11px] text-gray-500 mb-1">
+                                        <span>Completion</span>
+                                        <span className="font-semibold text-gray-800 tabular-nums">{rider.completionRate}%</span>
+                                    </div>
+                                    <div className="w-full bg-gray-100 rounded-full h-1.5">
+                                        <div
+                                            className={`h-1.5 rounded-full transition-all duration-300 ${
+                                                rider.completionRate >= 80 ? 'bg-emerald-500' :
+                                                rider.completionRate >= 50 ? 'bg-amber-500' : 'bg-red-500'
+                                            }`}
+                                            style={{ width: `${rider.completionRate}%` }}
+                                        />
+                                    </div>
                                 </div>
                             </div>
+                        ))}
+                    </div>
+
+                    {/* Desktop Default Table View */}
+                    {viewMode === 'table' && (
+                        <div className="hidden lg:block bg-white rounded-xl border border-gray-200 overflow-x-auto">
+                            <table className="w-full text-left min-w-[780px]">
+                                <thead className="bg-gray-50 border-b border-gray-200 text-xs font-medium text-gray-500">
+                                    <tr>
+                                        <th className="py-3 pl-5">Rider</th>
+                                        <th className="py-3 px-4">Assigned</th>
+                                        <th className="py-3 px-4">Delivered</th>
+                                        <th className="py-3 px-4">Pending</th>
+                                        <th className="py-3 px-4">Completion Rate</th>
+                                        <th className="py-3 pr-5 text-right">Rating</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-100 text-sm">
+                                    {filteredRiders.map((rider) => (
+                                        <tr key={rider._id} className="hover:bg-gray-50 transition-colors">
+                                            <td className="py-3.5 pl-5">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="w-9 h-9 rounded-full bg-[#03373D] flex items-center justify-center text-white text-xs font-semibold overflow-hidden shrink-0">
+                                                        {rider.photoURL ? (
+                                                            <img src={rider.photoURL} alt={rider.name} className="w-full h-full object-cover" />
+                                                        ) : (
+                                                            (rider.name || rider.email || '?').charAt(0).toUpperCase()
+                                                        )}
+                                                    </div>
+                                                    <div className="min-w-0">
+                                                        <p className="font-semibold text-gray-900 truncate max-w-48">{rider.name || 'N/A'}</p>
+                                                        <p className="text-xs text-gray-400 truncate max-w-48">{rider.email}</p>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td className="py-3.5 px-4 font-medium text-gray-800 tabular-nums">{rider.totalAssigned}</td>
+                                            <td className="py-3.5 px-4 font-semibold text-emerald-600 tabular-nums">{rider.totalDelivered}</td>
+                                            <td className="py-3.5 px-4 font-medium text-amber-600 tabular-nums">{rider.totalPending}</td>
+                                            <td className="py-3.5 px-4">
+                                                <div className="flex items-center gap-2.5 w-36">
+                                                    <div className="flex-1 bg-gray-100 rounded-full h-1.5">
+                                                        <div
+                                                            className={`h-1.5 rounded-full ${
+                                                                rider.completionRate >= 80 ? 'bg-emerald-500' :
+                                                                rider.completionRate >= 50 ? 'bg-amber-500' : 'bg-red-500'
+                                                            }`}
+                                                            style={{ width: `${rider.completionRate}%` }}
+                                                        />
+                                                    </div>
+                                                    <span className="text-xs font-semibold text-gray-700 tabular-nums w-9 text-right">{rider.completionRate}%</span>
+                                                </div>
+                                            </td>
+                                            <td className="py-3.5 pr-5 text-right">
+                                                <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold tabular-nums ${getRatingBadgeClass(rider.avgRating)}`}>
+                                                    ★ {rider.avgRating}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
                         </div>
-                    ))}
-                </div>
+                    )}
+                </>
             )}
         </div>
     );
