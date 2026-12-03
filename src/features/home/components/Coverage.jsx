@@ -301,7 +301,7 @@ const Coverage = () => {
 
             {/* Map Section */}
             <div className="max-w-9/10 mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-                <div className="rounded-2xl overflow-hidden shadow-xl border-2 border-gray-200" style={{ height: '600px' }}>
+                <div className="rounded-2xl overflow-hidden shadow-xs border border-gray-200" style={{ height: '600px' }}>
                     <MapContainer
                         center={[23.685, 90.3563]}
                         zoom={7}
@@ -310,8 +310,8 @@ const Coverage = () => {
                         className="z-0"
                     >
                         <TileLayer
-                            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>'
-                            url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+                            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
                         />
                         <MapController center={mapCenter} zoom={mapZoom} />
 
@@ -331,7 +331,7 @@ const Coverage = () => {
                                             <h3 className="font-bold text-base text-gray-900 mb-1">{district.name}</h3>
                                             <p className="text-xs text-gray-500 mb-2">{district.division} Division</p>
                                             <div className="bg-[#E6F7F8] rounded-lg px-3 py-2">
-                                                <span className="text-xl font-extrabold text-[#03373D]">{district.centers}</span>
+                                                <span className="text-xl font-semibold tabular-nums text-[#03373D]">{district.centers}</span>
                                                 <p className="text-xs text-[#03373D] font-medium">Service {district.centers === 1 ? 'Center' : 'Centers'}</p>
                                             </div>
                                         </div>

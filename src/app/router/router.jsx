@@ -102,6 +102,11 @@ export const router = createBrowserRouter([
                 handle: { title: "Dashboard" }
             },
             {
+                path: "add-parcel",
+                element: withSuspense(<AddParcel />),
+                handle: { title: "Add Parcel" }
+            },
+            {
                 path: "profile",
                 element: withSuspense(<MyProfile />),
                 handle: { title: "My Profile" }

@@ -10,25 +10,20 @@ const PaymentHistory = () => {
     const axiosSecure = useAxiosSecure();
     const [payments, setPayments] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [methodFilter, setMethodFilter] = useState('all');
+    const [viewMode, setViewMode] = useState('table'); // desktop toggle: 'table' | 'card'
 
     useEffect(() => {
         if (user?.email) {
             axiosSecure.get(`/parcels?email=${user.email}`)
                 .then(res => {
-                    // Filter only the parcels that have been paid
                     const paidParcels = res.data.filter(p => p.paymentStatus === 'paid');
-                    
-                    // Sort by newest payment date if exists, else requested date
                     paidParcels.sort((a, b) => {
                         const dateA = new Date(a.paymentDate || a.requestedDate || 0);
                         const dateB = new Date(b.paymentDate || b.requestedDate || 0);
                         return dateB - dateA;
                     });
-                    
-                    
-                    console.log(`[PaymentHistory] Successfully fetched ${res.data.length} total parcels.`);
-                    console.log(`[PaymentHistory] Filtered ${paidParcels.length} paid parcels for user.`);
-                    
                     setPayments(paidParcels);
                     setLoading(false);
                 })
@@ -57,25 +52,23 @@ const PaymentHistory = () => {
 
     const generateInvoice = (payment) => {
         const doc = new jsPDF();
-        
-        // Header
+
         doc.setFontSize(22);
-        doc.setTextColor(3, 55, 61); // #03373D
+        doc.setTextColor(3, 55, 61);
         doc.text('ZaDEX', 14, 22);
-        
+
         doc.setFontSize(10);
         doc.setTextColor(100);
         doc.text('Invoice for Parcel Booking', 14, 30);
         doc.text(`Transaction ID: ${payment.transactionId || payment._id}`, 14, 36);
         doc.text(`Date: ${payment.paymentDate ? new Date(payment.paymentDate).toLocaleDateString() : new Date().toLocaleDateString()}`, 14, 42);
 
-        // Sender & Receiver Details
         autoTable(doc, {
             startY: 50,
             head: [['Sender Details', 'Receiver Details']],
             body: [
                 [
-                    `${payment.senderName || user?.displayName || 'N/A'}\n${payment.senderPhone || ''}\n${payment.senderDistrict || ''}`, 
+                    `${payment.senderName || user?.displayName || 'N/A'}\n${payment.senderPhone || ''}\n${payment.senderDistrict || ''}`,
                     `${payment.receiverName || 'N/A'}\n${payment.receiverPhone || ''}\n${payment.receiverDistrict || ''}`
                 ],
             ],
@@ -83,7 +76,6 @@ const PaymentHistory = () => {
             headStyles: { fillColor: [3, 55, 61] }
         });
 
-        // Payment Details
         autoTable(doc, {
             startY: doc.lastAutoTable.finalY + 10,
             head: [['Description', 'Payment Method', 'Amount']],
@@ -98,188 +90,301 @@ const PaymentHistory = () => {
             headStyles: { fillColor: [3, 55, 61] }
         });
 
-        // Footer
         doc.setFontSize(10);
-        doc.setTextColor(150);
-        doc.text('Thank you for choosing ZaDEX!', 105, doc.lastAutoTable.finalY + 20, { align: 'center' });
+        doc.setTextColor(120);
+        doc.text('Thank you for using ZaDEX Courier Service.', 14, doc.lastAutoTable.finalY + 20);
 
-        doc.save(`Invoice_${payment.transactionId || payment._id}.pdf`);
+        doc.save(`ZaDEX-Invoice-${payment.transactionId || payment._id}.pdf`);
     };
 
     const getPaymentMethodUI = (method, accNumber) => {
-        const lowerMethod = method?.toLowerCase() || '';
-        let ui = { colorClass: 'bg-gray-100 text-gray-700 border-gray-200', label: method || 'Card' };
-        
-        if (lowerMethod.includes('bkash')) {
-            ui = { colorClass: 'bg-pink-100 text-pink-700 border-pink-200', label: 'bKash' };
-        } else if (lowerMethod.includes('nagad')) {
-            ui = { colorClass: 'bg-orange-100 text-orange-700 border-orange-200', label: 'Nagad' };
-        } else if (lowerMethod.includes('bank')) {
-            ui = { colorClass: 'bg-blue-100 text-blue-700 border-blue-200', label: 'Bank' };
-        }
-        
+        const m = method?.toLowerCase() || 'card';
+        const ui = m === 'bkash'
+            ? { label: 'bKash', colorClass: 'bg-pink-50 text-[#e2136e] border-pink-200' }
+            : m === 'nagad'
+            ? { label: 'Nagad', colorClass: 'bg-orange-50 text-[#f37021] border-orange-200' }
+            : { label: 'Card', colorClass: 'bg-slate-50 text-[#03373D] border-slate-200' };
+
         return (
-            <div className="flex flex-col gap-1 items-start">
-                <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border ${ui.colorClass}`}>
+            <div className="flex flex-col">
+                <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border w-fit ${ui.colorClass}`}>
                     {ui.label}
                 </span>
-                {accNumber && (
-                    <span className="text-[10px] text-gray-500 font-mono tracking-tight">{accNumber}</span>
-                )}
+                {accNumber && <span className="text-xs text-gray-500 mt-1 font-mono tabular-nums">{accNumber}</span>}
             </div>
         );
     };
 
+    const q = searchQuery.trim().toLowerCase();
+    const filteredPayments = payments.filter((p) => {
+        const m = (p.paymentMethod || p.paymentType || 'card').toLowerCase();
+        const matchesMethod = methodFilter === 'all' || m === methodFilter;
+        if (!matchesMethod) return false;
+        if (!q) return true;
+        return [
+            p.parcelName,
+            p.name,
+            p.transactionId,
+            p._id,
+            p.receiverName,
+            p.receiverPhone,
+            p.paymentNumber,
+            p.accountNumber,
+        ].some((v) => String(v || '').toLowerCase().includes(q));
+    });
+
     return (
         <div>
-            {/* Page Header */}
+            {/* Header */}
             <div className="mb-6">
-                <h1 className="text-2xl md:text-3xl font-semibold text-gray-900">Payment History</h1>
-                <p className="text-gray-500 mt-1">View all your successful transactions</p>
+                <h1 className="text-2xl font-semibold text-gray-900">Payment History</h1>
+                <p className="text-sm text-gray-500 mt-0.5">Review paid bookings and download PDF invoices</p>
             </div>
-            
-            {/* Stats Cards */}
+
+            {/* Summary KPI Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                <div className="bg-[#03373D] rounded-2xl p-6 text-white shadow-xs">
-                    <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-white/15 rounded-xl flex items-center justify-center">
-                            <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                        </div>
-                        <div>
-                            <p className="text-white/75 text-xs font-medium mb-0.5">Total paid</p>
-                            <h2 className="text-3xl font-semibold tabular-nums">৳{formatCurrency(totalPaid)}</h2>
-                            <p className="text-xs text-white/60 mt-1">Across paid parcel bookings</p>
-                        </div>
-                    </div>
+                <div className="bg-[#03373D] rounded-xl p-5 text-white">
+                    <p className="text-xs font-medium text-white/75">Total paid</p>
+                    <h2 className="text-3xl font-semibold tabular-nums mt-1">৳{formatCurrency(totalPaid)}</h2>
                 </div>
 
-                <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-xs">
-                    <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center">
-                            <svg className="w-7 h-7 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                        </div>
-                        <div>
-                            <p className="text-gray-500 text-xs font-medium mb-0.5">Paid transactions</p>
-                            <h2 className="text-3xl font-semibold text-gray-900 tabular-nums">{payments.length}</h2>
-                            <p className="text-xs text-gray-400 mt-1">Successful payment records</p>
-                        </div>
-                    </div>
+                <div className="bg-white rounded-xl p-5 border border-gray-200">
+                    <p className="text-xs font-medium text-gray-500">Paid transactions</p>
+                    <h2 className="text-3xl font-semibold text-gray-900 tabular-nums mt-1">{payments.length}</h2>
                 </div>
 
-                <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-xs">
-                    <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center">
-                            <svg className="w-7 h-7 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                            </svg>
-                        </div>
-                        <div>
-                            <p className="text-gray-500 text-xs font-medium mb-0.5">Latest payment</p>
-                            <h2 className="text-3xl font-extrabold text-gray-900">
-                                ৳{formatCurrency(latestPayment ? getPaymentAmount(latestPayment) : 0)}
-                            </h2>
-                            <p className="text-xs text-gray-400 mt-1">{latestPaymentLabel}</p>
-                        </div>
-                    </div>
+                <div className="bg-white rounded-xl p-5 border border-gray-200">
+                    <p className="text-xs font-medium text-gray-500">Latest payment</p>
+                    <h2 className="text-2xl font-semibold text-gray-900 tabular-nums mt-1">
+                        {latestPayment ? `৳${formatCurrency(getPaymentAmount(latestPayment))}` : '৳0'}
+                    </h2>
+                    <p className="text-xs text-gray-500 mt-0.5">{latestPaymentLabel}</p>
                 </div>
             </div>
 
             {payments.length === 0 ? (
-                <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-12 text-center max-w-2xl mx-auto mt-10">
-                    <div className="w-24 h-24 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6">
-                        <svg className="w-10 h-10 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="bg-white rounded-2xl border border-gray-200 p-12 text-center">
+                    <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
                     </div>
-                    <h3 className="text-xl font-bold text-gray-900 mb-2">No Transactions Yet</h3>
-                    <p className="text-gray-500">You haven't made any payments yet. When you pay for a parcel, your receipt will appear here.</p>
+                    <h3 className="text-lg font-semibold text-gray-900 mb-1">No Transactions Yet</h3>
+                    <p className="text-sm text-gray-500">When you pay for a parcel, your receipt will appear here.</p>
                 </div>
             ) : (
-                <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-                    <div className="hidden xl:grid grid-cols-8 gap-x-5 gap-y-4 px-8 py-4 bg-gray-50 border-b border-gray-200 text-xs font-medium text-gray-500">
-                        <div>Transaction Details</div>
-                        <div>Transaction ID</div>
-                        <div>Receiver</div>
-                        <div>Date</div>
-                        <div>Method & Acc</div>
-                        <div>Amount</div>
-                        <div>Status</div>
-                        <div>Invoice</div>
-                    </div>
-                    
-                    <div>
-                        {payments.map((payment, index) => (
-                            <div key={payment._id}>
-                            <div className="grid grid-cols-1 xl:grid-cols-8 gap-x-5 gap-y-4 px-6 xl:px-8 py-5 items-center transition-colors duration-150 hover:bg-gray-50">
-                                <div>
-                                    <p className="font-bold text-gray-900 mb-1">{payment.parcelName || payment.name || 'Parcel Booking'}</p>
-                                    <p className="text-xs font-mono text-gray-400 truncate pr-4">Parcel: {payment._id}</p>
-                                </div>
+                <>
+                    {/* Toolbar: Search + Method Filter + Desktop View Toggle */}
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-5">
+                        <div className="flex flex-col sm:flex-row gap-3 flex-1">
+                            <div className="relative flex-1 max-w-md">
+                                <svg className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                                <input
+                                    type="text"
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    placeholder="Search by parcel, transaction ID, or receiver"
+                                    className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#03373D]/25 focus:border-[#03373D] transition-colors duration-150"
+                                />
+                            </div>
 
-                                <div>
-                                    <p className="text-xs font-mono font-semibold text-gray-600 break-all">{payment.transactionId || payment._id}</p>
-                                </div>
-                                
-                                <div>
-                                    <p className="text-sm font-semibold text-gray-700">{payment.receiverName || 'N/A'}</p>
-                                    <p className="text-xs text-gray-400">{payment.receiverPhone || 'N/A'}</p>
-                                </div>
-
-                                <div>
-                                    <p className="text-sm font-semibold text-gray-700">
-                                        {payment.paymentDate 
-                                            ? new Date(payment.paymentDate).toLocaleDateString() 
-                                            : new Date().toLocaleDateString()
-                                        }
-                                    </p>
-                                    <p className="text-xs text-gray-400">
-                                        {payment.paymentDate 
-                                            ? new Date(payment.paymentDate).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) 
-                                            : ''
-                                        }
-                                    </p>
-                                </div>
-                                
-                                <div>
-                                    {getPaymentMethodUI(
-                                        payment.paymentMethod || payment.paymentType, 
-                                        payment.paymentNumber || payment.accountNumber || payment.senderNumber
-                                    )}
-                                </div>
-                                
-                                <div>
-                                    <p className="text-base font-semibold text-gray-900 tabular-nums">৳{formatCurrency(getPaymentAmount(payment))}</p>
-                                </div>
-                                
-                                <div>
-                                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">
-                                        <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                                        </svg>
-                                        Success
-                                    </span>
-                                </div>
-
-                                <div className="flex">
-                                    <button 
-                                        onClick={() => generateInvoice(payment)}
-                                        className="p-2 sm:px-3 sm:py-1.5 bg-[#03373D]/5 text-[#03373D] border border-[#03373D]/10 hover:bg-[#03373D] hover:text-white rounded-xl transition flex items-center gap-1.5"
-                                        title="Download Invoice PDF"
+                            <div className="inline-flex items-center bg-white border border-gray-200 rounded-xl p-1 self-start">
+                                {[
+                                    { id: 'all', label: 'All' },
+                                    { id: 'card', label: 'Card' },
+                                    { id: 'bkash', label: 'bKash' },
+                                    { id: 'nagad', label: 'Nagad' },
+                                ].map((m) => (
+                                    <button
+                                        key={m.id}
+                                        type="button"
+                                        onClick={() => setMethodFilter(m.id)}
+                                        className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer ${
+                                            methodFilter === m.id
+                                                ? 'bg-[#03373D] text-white'
+                                                : 'text-gray-600 hover:text-gray-900'
+                                        }`}
                                     >
-                                        <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                                        <span className="text-xs font-bold sm:hidden">Invoice</span>
+                                        {m.label}
                                     </button>
-                                </div>
+                                ))}
                             </div>
-                            {index < payments.length - 1 && <hr className="border-gray-200" />}
-                            </div>
-                        ))}
+                        </div>
+
+                        {/* Desktop-only Table / Card Toggle */}
+                        <div className="hidden xl:inline-flex items-center bg-white border border-gray-200 rounded-xl p-1 self-end">
+                            <button
+                                type="button"
+                                onClick={() => setViewMode('table')}
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer ${
+                                    viewMode === 'table'
+                                        ? 'bg-[#03373D] text-white'
+                                        : 'text-gray-600 hover:text-gray-900'
+                                }`}
+                            >
+                                Table
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setViewMode('card')}
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer ${
+                                    viewMode === 'card'
+                                        ? 'bg-[#03373D] text-white'
+                                        : 'text-gray-600 hover:text-gray-900'
+                                }`}
+                            >
+                                Cards
+                            </button>
+                        </div>
                     </div>
-                </div>
+
+                    {filteredPayments.length === 0 ? (
+                        <div className="bg-white rounded-2xl border border-gray-200 p-10 text-center">
+                            <p className="text-sm font-medium text-gray-700 mb-3">No matching transactions</p>
+                            <button
+                                type="button"
+                                onClick={() => { setSearchQuery(''); setMethodFilter('all'); }}
+                                className="px-4 py-2 rounded-xl bg-gray-100 text-xs font-medium text-gray-700 hover:bg-gray-200 transition-colors duration-150 cursor-pointer"
+                            >
+                                Reset filters
+                            </button>
+                        </div>
+                    ) : (
+                        <>
+                            {/* Mobile & Tablet: Always Card View; Desktop: Card View when selected */}
+                            <div className={`${viewMode === 'card' ? 'grid' : 'grid xl:hidden'} grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4`}>
+                                {filteredPayments.map((payment) => {
+                                    const dateLabel = payment.paymentDate
+                                        ? new Date(payment.paymentDate).toLocaleDateString()
+                                        : new Date().toLocaleDateString();
+                                    return (
+                                        <div key={payment._id} className="bg-white rounded-xl border border-gray-200 p-5 flex flex-col justify-between gap-4">
+                                            <div className="flex items-start justify-between gap-3">
+                                                <div className="min-w-0">
+                                                    <p className="font-semibold text-gray-900 truncate">
+                                                        {payment.parcelName || payment.name || 'Parcel Booking'}
+                                                    </p>
+                                                    <p className="text-xs font-mono text-gray-500 truncate mt-0.5">
+                                                        {payment.transactionId || payment._id}
+                                                    </p>
+                                                </div>
+                                                <p className="text-lg font-semibold text-gray-900 tabular-nums shrink-0">
+                                                    ৳{formatCurrency(getPaymentAmount(payment))}
+                                                </p>
+                                            </div>
+
+                                            <div className="grid grid-cols-2 gap-3 text-xs pt-3 border-t border-gray-100">
+                                                <div>
+                                                    <p className="text-gray-500">Receiver</p>
+                                                    <p className="font-medium text-gray-900 truncate mt-0.5">{payment.receiverName || 'N/A'}</p>
+                                                    <p className="text-gray-500 tabular-nums">{payment.receiverPhone || 'N/A'}</p>
+                                                </div>
+                                                <div className="text-right">
+                                                    <p className="text-gray-500">Date</p>
+                                                    <p className="font-medium text-gray-900 tabular-nums mt-0.5">{dateLabel}</p>
+                                                </div>
+                                            </div>
+
+                                            <div className="flex items-center justify-between gap-3 pt-3 border-t border-gray-100">
+                                                {getPaymentMethodUI(
+                                                    payment.paymentMethod || payment.paymentType,
+                                                    payment.paymentNumber || payment.accountNumber || payment.senderNumber
+                                                )}
+                                                <button
+                                                    type="button"
+                                                    onClick={() => generateInvoice(payment)}
+                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#03373D] text-white text-xs font-semibold hover:bg-[#025a63] transition-colors duration-150 cursor-pointer"
+                                                >
+                                                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                                    </svg>
+                                                    Invoice
+                                                </button>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+
+                            {/* Desktop Table View */}
+                            {viewMode === 'table' && (
+                                <div className="hidden xl:block bg-white rounded-xl border border-gray-200 overflow-hidden">
+                                    <div className="grid grid-cols-8 gap-x-5 px-6 py-3.5 bg-gray-50 border-b border-gray-200 text-xs font-medium text-gray-500">
+                                        <div>Parcel</div>
+                                        <div>Transaction ID</div>
+                                        <div>Receiver</div>
+                                        <div>Date</div>
+                                        <div>Method</div>
+                                        <div>Amount</div>
+                                        <div>Status</div>
+                                        <div className="text-right">Invoice</div>
+                                    </div>
+
+                                    <div className="divide-y divide-gray-100">
+                                        {filteredPayments.map((payment) => (
+                                            <div key={payment._id} className="grid grid-cols-8 gap-x-5 px-6 py-4 items-center hover:bg-gray-50 transition-colors duration-150">
+                                                <div className="min-w-0">
+                                                    <p className="font-semibold text-sm text-gray-900 truncate">{payment.parcelName || payment.name || 'Parcel Booking'}</p>
+                                                    <p className="text-xs font-mono text-gray-400 truncate">{payment._id}</p>
+                                                </div>
+
+                                                <div className="min-w-0">
+                                                    <p className="text-xs font-mono font-medium text-gray-700 truncate">{payment.transactionId || payment._id}</p>
+                                                </div>
+
+                                                <div className="min-w-0">
+                                                    <p className="text-sm font-medium text-gray-800 truncate">{payment.receiverName || 'N/A'}</p>
+                                                    <p className="text-xs text-gray-500 tabular-nums">{payment.receiverPhone || 'N/A'}</p>
+                                                </div>
+
+                                                <div>
+                                                    <p className="text-sm font-medium text-gray-800 tabular-nums">
+                                                        {payment.paymentDate ? new Date(payment.paymentDate).toLocaleDateString() : new Date().toLocaleDateString()}
+                                                    </p>
+                                                    <p className="text-xs text-gray-500 tabular-nums">
+                                                        {payment.paymentDate ? new Date(payment.paymentDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+                                                    </p>
+                                                </div>
+
+                                                <div>
+                                                    {getPaymentMethodUI(
+                                                        payment.paymentMethod || payment.paymentType,
+                                                        payment.paymentNumber || payment.accountNumber || payment.senderNumber
+                                                    )}
+                                                </div>
+
+                                                <div>
+                                                    <p className="text-sm font-semibold text-gray-900 tabular-nums">৳{formatCurrency(getPaymentAmount(payment))}</p>
+                                                </div>
+
+                                                <div>
+                                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                        Paid
+                                                    </span>
+                                                </div>
+
+                                                <div className="flex justify-end">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => generateInvoice(payment)}
+                                                        className="px-3 py-1.5 bg-[#03373D]/10 text-[#03373D] hover:bg-[#03373D] hover:text-white rounded-lg text-xs font-semibold transition-colors duration-150 inline-flex items-center gap-1.5 cursor-pointer"
+                                                    >
+                                                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                                        </svg>
+                                                        PDF
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </>
+                    )}
+                </>
             )}
         </div>
     );

@@ -1,4 +1,3 @@
-export { default as HomeLoader } from './HomeLoader';
 export { default as SkeletonBlock } from './SkeletonBlock';
 export {
     AdminPaymentLogsLoader,

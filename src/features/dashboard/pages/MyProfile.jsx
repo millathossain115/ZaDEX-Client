@@ -242,7 +242,7 @@ const MyProfile = () => {
             <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-4">
                 {/* Left Column - Profile Photo */}
                 <div>
-                    <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4">
+                    <div className="bg-white rounded-xl border border-gray-200 p-5">
                         <h3 className="text-xs font-medium text-gray-500 mb-3">Profile photo</h3>
 
                         {/* Avatar */}
@@ -279,8 +279,8 @@ const MyProfile = () => {
                                 </div>
                             ) : (
                                 <div className="text-center">
-                                    <p className="font-bold text-gray-900">{user?.displayName || 'User'}</p>
-                                    <p className="text-xs text-gray-400 mt-0.5">{user?.email}</p>
+                                    <p className="font-semibold text-gray-900">{user?.displayName || 'User'}</p>
+                                    <p className="text-xs text-gray-500 mt-0.5">{user?.email}</p>
                                 </div>
                             )}
                         </div>
@@ -294,7 +294,7 @@ const MyProfile = () => {
                                     </svg>
                                 </div>
                                 <div>
-                                    <p className="text-[11px] text-gray-400">Status</p>
+                                    <p className="text-xs text-gray-500">Status</p>
                                     <p className="text-sm font-semibold text-emerald-600">Verified</p>
                                 </div>
                             </div>
@@ -305,7 +305,7 @@ const MyProfile = () => {
                                     </svg>
                                 </div>
                                 <div>
-                                    <p className="text-[11px] text-gray-400">Member Since</p>
+                                    <p className="text-xs text-gray-500">Member Since</p>
                                     <p className="text-sm font-semibold text-gray-800">
                                         {user?.metadata?.creationTime
                                             ? new Date(user.metadata.creationTime).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
@@ -320,7 +320,7 @@ const MyProfile = () => {
                 {/* Right Column - Profile Details */}
                 <div className="space-y-4">
                     {/* Personal Information */}
-                    <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4">
+                    <div className="bg-white rounded-xl border border-gray-200 p-5">
                         <div className="flex items-center gap-2.5 mb-4">
                             <div className="w-8 h-8 bg-[#03373D]/10 rounded-lg flex items-center justify-center">
                                 <svg className="w-4 h-4 text-[#03373D]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -328,8 +328,8 @@ const MyProfile = () => {
                                 </svg>
                             </div>
                             <div>
-                                <h3 className="text-sm font-bold text-gray-900">Personal Information</h3>
-                                <p className="text-xs text-gray-400">Your basic account details</p>
+                                <h3 className="text-sm font-semibold text-gray-900">Personal Information</h3>
+                                <p className="text-xs text-gray-500">Your basic account details</p>
                             </div>
                         </div>
 
@@ -346,11 +346,11 @@ const MyProfile = () => {
                                         className={inputClass}
                                     />
                                 ) : (
-                                    <div className="flex items-center gap-2.5 px-3 py-2.5 bg-gray-50 rounded-lg border border-gray-100">
+                                    <div className="flex items-center gap-2.5 px-3 py-2.5 bg-gray-50 rounded-lg border border-gray-200">
                                         <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                                         </svg>
-                                        <p className="text-sm font-semibold text-gray-800">{user?.displayName || 'Not set'}</p>
+                                        <p className="text-sm font-medium text-gray-800">{user?.displayName || 'Not set'}</p>
                                     </div>
                                 )}
                             </div>
@@ -358,11 +358,11 @@ const MyProfile = () => {
                             {/* Email (always read-only) */}
                             <div>
                                 <label className={labelClass}>Email</label>
-                                <div className="flex items-center gap-2.5 px-3 py-2.5 bg-gray-50 rounded-lg border border-gray-100">
+                                <div className="flex items-center gap-2.5 px-3 py-2.5 bg-gray-50 rounded-lg border border-gray-200">
                                     <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                                     </svg>
-                                    <p className="text-sm font-semibold text-gray-800 truncate">{user?.email}</p>
+                                    <p className="text-sm font-medium text-gray-800 truncate">{user?.email}</p>
                                     <span className="ml-auto text-[10px] bg-gray-200 text-gray-500 px-2 py-0.5 rounded-full whitespace-nowrap">Read only</span>
                                 </div>
                             </div>
@@ -379,11 +379,11 @@ const MyProfile = () => {
                                         className={inputClass}
                                     />
                                 ) : (
-                                    <div className="flex items-center gap-2.5 px-3 py-2.5 bg-gray-50 rounded-lg border border-gray-100">
+                                    <div className="flex items-center gap-2.5 px-3 py-2.5 bg-gray-50 rounded-lg border border-gray-200">
                                         <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                                         </svg>
-                                        <p className="text-sm font-semibold text-gray-800">{phone || 'Not set'}</p>
+                                        <p className="text-sm font-medium text-gray-800 tabular-nums">{phone || 'Not set'}</p>
                                     </div>
                                 )}
                             </div>
@@ -408,12 +408,12 @@ const MyProfile = () => {
                                         </svg>
                                     </div>
                                 ) : (
-                                    <div className="flex items-center gap-2.5 px-3 py-2.5 bg-gray-50 rounded-lg border border-gray-100">
+                                    <div className="flex items-center gap-2.5 px-3 py-2.5 bg-gray-50 rounded-lg border border-gray-200">
                                         <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                                         </svg>
-                                        <p className="text-sm font-semibold text-gray-800">{district || 'Not set'}</p>
+                                        <p className="text-sm font-medium text-gray-800">{district || 'Not set'}</p>
                                     </div>
                                 )}
                             </div>
@@ -421,7 +421,7 @@ const MyProfile = () => {
                     </div>
 
                     {/* Address Information */}
-                    <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4">
+                    <div className="bg-white rounded-xl border border-gray-200 p-5">
                         <div className="flex items-center gap-2.5 mb-4">
                             <div className="w-8 h-8 bg-amber-50 rounded-lg flex items-center justify-center">
                                 <svg className="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -429,8 +429,8 @@ const MyProfile = () => {
                                 </svg>
                             </div>
                             <div>
-                                <h3 className="text-sm font-bold text-gray-900">Address</h3>
-                                <p className="text-xs text-gray-400">Your delivery and pickup address</p>
+                                <h3 className="text-sm font-semibold text-gray-900">Address</h3>
+                                <p className="text-xs text-gray-500">Your delivery and pickup address</p>
                             </div>
                         </div>
 
@@ -447,11 +447,11 @@ const MyProfile = () => {
                                         className={`${inputClass} resize-none`}
                                     />
                                 ) : (
-                                    <div className="flex items-start gap-2.5 px-3 py-2.5 bg-gray-50 rounded-lg border border-gray-100">
+                                    <div className="flex items-start gap-2.5 px-3 py-2.5 bg-gray-50 rounded-lg border border-gray-200">
                                         <svg className="w-4 h-4 text-gray-400 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                                         </svg>
-                                        <p className="text-sm font-semibold text-gray-800">{address || 'Not set'}</p>
+                                        <p className="text-sm font-medium text-gray-800">{address || 'Not set'}</p>
                                     </div>
                                 )}
                             </div>
@@ -468,7 +468,7 @@ const MyProfile = () => {
                                         className={inputClass}
                                     />
                                 ) : (
-                                    <div className="flex items-center gap-2.5 px-3 py-2.5 bg-gray-50 rounded-lg border border-gray-100">
+                                    <div className="flex items-center gap-2.5 px-3 py-2.5 bg-gray-50 rounded-lg border border-gray-200">
                                         <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                                         </svg>
@@ -480,12 +480,12 @@ const MyProfile = () => {
                             {/* District (display only in address section when not editing) */}
                             <div>
                                 <label className={labelClass}>District</label>
-                                <div className="flex items-center gap-2.5 px-3 py-2.5 bg-gray-50 rounded-lg border border-gray-100">
+                                <div className="flex items-center gap-2.5 px-3 py-2.5 bg-gray-50 rounded-lg border border-gray-200">
                                     <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                                     </svg>
-                                    <p className="text-sm font-semibold text-gray-800">{district || 'Not set'}</p>
+                                    <p className="text-sm font-medium text-gray-800">{district || 'Not set'}</p>
                                 </div>
                             </div>
                         </div>

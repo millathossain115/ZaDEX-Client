@@ -99,8 +99,8 @@ const Navbar = () => {
                     <div className="hidden lg:flex items-center space-x-3">
                         {user ? (
                             <>
-                                <div className="flex items-center gap-2">
-                                    <div className="w-8 h-8 rounded-full bg-[#03373D] flex items-center justify-center text-white font-bold text-xs overflow-hidden">
+                                <Link to="/dashboard/profile" className="flex items-center gap-2 hover:opacity-80 transition-opacity duration-150">
+                                    <div className="w-8 h-8 rounded-full bg-[#03373D] flex items-center justify-center text-white font-semibold text-xs overflow-hidden">
                                         {user.photoURL ? (
                                             <img src={user.photoURL} alt="avatar" className="w-full h-full object-cover" />
                                         ) : (
@@ -110,20 +110,20 @@ const Navbar = () => {
                                     <span className="text-sm font-medium text-gray-700 max-w-25 truncate">
                                         {user.displayName || 'User'}
                                     </span>
-                                </div>
+                                </Link>
                                 <button
                                     onClick={handleLogout}
-                                    className="text-red-500 border border-red-300 px-3 py-1.5 rounded-lg hover:bg-red-50 transition font-medium text-sm cursor-pointer"
+                                    className="text-gray-500 hover:text-red-600 hover:bg-red-50 px-2.5 py-1.5 rounded-lg transition-colors duration-150 font-medium text-sm cursor-pointer"
                                 >
                                     Logout
                                 </button>
                             </>
                         ) : (
                             <>
-                                <Link to="/login" className="text-[#03373D] border border-[#03373D] px-4 py-1.5 rounded-lg hover:bg-[#03373D]/5 transition font-medium text-sm">
+                                <Link to="/login" className="text-gray-600 hover:text-gray-900 px-3 py-1.5 transition-colors duration-150 font-medium text-sm">
                                     Sign In
                                 </Link>
-                                <Link to="/register" className="bg-[#03373D] text-white px-4 py-1.5 rounded-lg hover:bg-[#025a63] transition font-medium text-sm">
+                                <Link to="/register" className="bg-[#03373D] text-white px-4 py-1.5 rounded-lg hover:bg-[#025a63] transition-colors duration-150 font-medium text-sm">
                                     Sign Up
                                 </Link>
                             </>
@@ -181,8 +181,8 @@ const Navbar = () => {
                             <div className="px-3 py-2 space-y-2 border-t border-gray-200 mt-2 pt-2">
                                 {user ? (
                                     <>
-                                        <div className="flex items-center gap-3 px-3 py-2">
-                                            <div className="w-8 h-8 rounded-full bg-[#03373D] flex items-center justify-center text-white font-bold text-xs overflow-hidden">
+                                        <Link to="/dashboard/profile" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-3 py-2">
+                                            <div className="w-8 h-8 rounded-full bg-[#03373D] flex items-center justify-center text-white font-semibold text-xs overflow-hidden">
                                                 {user.photoURL ? (
                                                     <img src={user.photoURL} alt="avatar" className="w-full h-full object-cover" />
                                                 ) : (
@@ -190,20 +190,20 @@ const Navbar = () => {
                                                 )}
                                             </div>
                                             <span className="text-sm font-medium text-gray-700">{user.displayName || user.email}</span>
-                                        </div>
+                                        </Link>
                                         <button
                                             onClick={handleLogout}
-                                            className="block w-full px-3 py-2 rounded-md text-red-500 border border-red-300 hover:bg-red-50 transition font-medium text-center cursor-pointer"
+                                            className="block w-full px-3 py-2 rounded-lg text-gray-600 hover:text-red-600 hover:bg-red-50 transition-colors duration-150 font-medium text-center cursor-pointer"
                                         >
                                             Logout
                                         </button>
                                     </>
                                 ) : (
                                     <>
-                                        <Link to="/login" onClick={() => setIsOpen(false)} className="block px-3 py-2 rounded-md text-[#03373D] border border-[#03373D] hover:bg-[#03373D]/5 transition font-medium text-center">
+                                        <Link to="/login" onClick={() => setIsOpen(false)} className="block px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors duration-150 font-medium text-center">
                                             Sign In
                                         </Link>
-                                        <Link to="/register" onClick={() => setIsOpen(false)} className="block px-3 py-2 rounded-md bg-[#03373D] text-white hover:bg-[#025a63] transition font-medium text-center">
+                                        <Link to="/register" onClick={() => setIsOpen(false)} className="block px-3 py-2 rounded-lg bg-[#03373D] text-white hover:bg-[#025a63] transition-colors duration-150 font-medium text-center">
                                             Sign Up
                                         </Link>
                                     </>
