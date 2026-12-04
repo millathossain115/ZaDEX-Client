@@ -38,18 +38,23 @@ const AuthLayout = () => {
             </div>
 
             {/* Right Side - Form */}
-            <div className="w-full lg:w-1/2 flex items-center justify-center px-6 py-12 relative">
-                {/* Mobile Logo */}
-                <div className="lg:hidden absolute top-6 left-6">
+            <div className="w-full lg:w-1/2 flex flex-col justify-center px-5 sm:px-6 py-6 sm:py-10 lg:py-12">
+                {/* Mobile Header */}
+                <div className="lg:hidden w-full max-w-md mx-auto mb-6 flex items-center justify-between">
                     <Link to="/" className="flex items-center gap-2">
                         <img src={logo} alt="Zadex" className="h-7" />
                         <span className="text-xl font-semibold tracking-tight text-gray-900">
                             Za<span className="text-[#0d9051]">DEX</span>
                         </span>
                     </Link>
+                    <Link to="/" className="text-xs font-medium text-gray-500 hover:text-[#03373D] transition-colors">
+                        Back to home
+                    </Link>
                 </div>
 
-                <Outlet />
+                <div className="w-full my-auto">
+                    <Outlet />
+                </div>
             </div>
         </div>
     );

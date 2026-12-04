@@ -124,8 +124,8 @@ const Login = () => {
 
         <div className="w-full max-w-md mx-auto">
             {/* Header */}
-            <div className="mb-8">
-                <h1 className="text-3xl font-semibold text-gray-900 mb-2">
+            <div className="mb-6 sm:mb-8">
+                <h1 className="text-2xl sm:text-3xl font-semibold text-gray-900 mb-1.5 sm:mb-2">
                     Sign in to ZaDex
                 </h1>
                 <p className="text-gray-500 text-sm">
@@ -133,23 +133,23 @@ const Login = () => {
                 </p>
             </div>
 
-            <div className="mb-6 rounded-xl border border-gray-200 bg-gray-50 p-4">
-                <p className="text-xs font-medium text-gray-500 mb-3">
+            <div className="mb-5 sm:mb-6 rounded-xl border border-gray-200 bg-gray-50 p-3 sm:p-4">
+                <p className="text-xs font-medium text-gray-500 mb-2.5 sm:mb-3">
                     Quick demo access
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
                     {Object.entries(DEMO_ACCOUNTS).map(([accountType, account]) => (
                         <button
                             key={accountType}
                             type="button"
                             onClick={() => handleDemoLogin(accountType)}
                             disabled={isSubmitting}
-                            className="rounded-lg border border-gray-200 bg-white px-3.5 py-2.5 text-left transition-colors duration-150 hover:border-[#03373D] hover:bg-white disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                            className="rounded-lg border border-gray-200 bg-white px-2.5 py-2 sm:px-3.5 sm:py-2.5 text-left transition-colors duration-150 hover:border-[#03373D] hover:bg-white disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
                         >
-                            <span className="block text-sm font-semibold text-gray-900">
+                            <span className="block text-xs sm:text-sm font-semibold text-gray-900">
                                 {account.label}
                             </span>
-                            <span className="block text-xs text-gray-500 mt-0.5">
+                            <span className="block text-[11px] sm:text-xs text-gray-500 mt-0.5 truncate">
                                 Demo login
                             </span>
                         </button>
@@ -312,7 +312,7 @@ const Login = () => {
             </form>
 
             {/* Sign Up Link */}
-            <p className="text-center text-sm text-gray-500 mt-8">
+            <p className="text-center text-sm text-gray-500 mt-6 sm:mt-8">
                 Don&apos;t have an account?{' '}
                 <Link
                     to="/register"
