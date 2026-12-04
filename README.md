@@ -11,10 +11,12 @@ This repository contains the React/Vite frontend. It connects to a backend API f
 | Product type | Logistics and parcel delivery web app |
 | Primary users | Customers or merchants, delivery riders, administrators |
 | Frontend | React 19, Vite 7, Tailwind CSS 4 |
-| Routing | React Router with public, private, and admin-only routes |
+| Routing | React Router 7 with public, private, rider-only, and admin-only routes |
 | Auth | Firebase Authentication plus backend-issued JWT |
 | Data fetching | Axios and TanStack React Query |
 | Maps | Leaflet and React Leaflet |
+| Mobile UX | Role-based fixed bottom navbar, slide-out drawer, and filter sheets |
+| SEO | Per-route meta tags, JSON-LD schema, `sitemap.xml`, `robots.txt`, `llms.txt` |
 | Payments shown | bKash and Nagad UI assets |
 | Deployment target | Vercel static build output from `dist/` |
 
@@ -66,8 +68,10 @@ For non-technical readers, ZaDEX is built around three clear workflows:
 - Dynamic pricing calculator for delivery cost estimation.
 - Personal dashboard for parcel history and payment status.
 - Parcel tracking by current delivery state.
-- Secure login using Firebase Authentication.
+- Secure login, registration, and password reset using Firebase Authentication.
 - Profile management with image upload support through Cloudinary.
+- Balance overview and payment history with PDF receipt export.
+- Role-fixed mobile bottom navigation and bottom-sheet filters (`MobileFilterSheet`).
 
 ### Rider Features
 
@@ -130,9 +134,10 @@ src/
 
 ### Route Protection
 
-- Public routes: home, coverage, pricing, about, login, register.
+- Public routes: home, coverage, pricing, about, login, register, forgot password.
 - Private routes: rider application, add parcel, dashboard shell.
-- Admin-only routes: statistics, all parcels, rider assignment, payment logs, rider/user management.
+- Rider-only routes (`RiderRoute`): rider overview, delivery list, ongoing tasks, completed deliveries, earnings, rider reviews.
+- Admin-only routes (`AdminRoute`): statistics, all parcels, rider assignment, payment logs, rider/user management, rider reviews.
 - Dashboard index redirects content by role:
   - Admin sees admin statistics.
   - Rider sees rider overview.
@@ -268,16 +273,12 @@ Add all required environment variables in the Vercel project settings before dep
 Current local verification:
 
 - `npm run lint` passes.
-- `npm run build` passes.
-- Vite transforms roughly 544 modules during production build.
-- Main JavaScript bundle is currently large because dashboard, PDF, map, and animation dependencies are bundled together.
+- `npm run build` passes (533 modules transformed).
+- Route-level lazy loading and manual vendor chunking (`react-vendor`, `firebase-vendor`, `lottie-vendor`, `query-http`) keep all production chunks under Vite's 500 KB warning limit.
 
 Known build warnings:
 
 - `lottie-web` uses `eval` internally.
-- Some chunks are larger than Vite's default 500 KB warning limit.
-
-These warnings do not block deployment, but future performance work should add route-level lazy loading and manual chunks.
 
 ## Project Quality Notes
 
@@ -285,11 +286,10 @@ These warnings do not block deployment, but future performance work should add r
 - Simple one-file pages are flattened for readability.
 - Pages with local implementation details keep local folders, for example `MyParcels/components`.
 - Shared services are separated from UI components.
-- Role-specific dashboard behavior is centralized through route guards and dashboard layout logic.
+- Role-specific dashboard behavior is centralized through route guards (`PrivateRoute`, `RiderRoute`, `AdminRoute`) and shared mobile navigation (`MobileBottomNav`).
 
 ## Suggested Future Improvements
 
-- Add lazy loading for dashboard routes to reduce initial JavaScript size.
 - Add automated UI tests for login, private route redirects, and dashboard role rendering.
 - Add typed API response contracts or migrate critical shared modules to TypeScript.
 - Add more README screenshots for payment, rider assignment, and parcel tracking flows.
