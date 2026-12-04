@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import useAxiosSecure from '@/shared/hooks/useAxiosSecure';
 import CountUp from 'react-countup';
 import { AdminPaymentLogsLoader } from '@/shared/ui';
+import MobileFilterSheet, { FilterTriggerButton } from '@/shared/components/MobileFilterSheet';
 
 const getPaymentMethodInfo = (method) => {
     const lowerMethod = method?.toLowerCase() || '';
@@ -19,6 +20,7 @@ const AdminPaymentLogs = () => {
     const [methodFilter, setMethodFilter] = useState('all');
     const [dateFilter, setDateFilter] = useState('all');
     const [viewMode, setViewMode] = useState('table'); // desktop toggle: 'table' | 'card'
+    const [filterOpen, setFilterOpen] = useState(false);
 
     useEffect(() => {
         axiosSecure.get('/all-parcels')
@@ -101,60 +103,66 @@ const AdminPaymentLogs = () => {
                 </div>
             </div>
 
-            {/* KPI Strip */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <div className="rounded-2xl bg-[#03373D] p-5 text-white">
+            {/* KPI Strip (2-col compact on mobile) */}
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+                <div className="rounded-2xl bg-[#03373D] p-4 sm:p-5 text-white">
                     <p className="text-xs font-medium text-white/75">Total Revenue</p>
-                    <p className="mt-1.5 text-2xl font-semibold tabular-nums">
+                    <p className="mt-1 text-xl sm:text-2xl font-semibold tabular-nums">
                         ৳<CountUp end={totalRevenue} separator="," duration={1.2} />
                     </p>
-                    <p className="mt-1 text-xs text-white/60 tabular-nums">{payments.length} successful payments</p>
+                    <p className="mt-1 text-[11px] sm:text-xs text-white/60 tabular-nums">{payments.length} paid</p>
                 </div>
 
-                <div className="rounded-2xl border border-gray-200 bg-white p-5">
-                    <p className="text-xs font-medium text-gray-500">Filtered Revenue</p>
-                    <p className="mt-1.5 text-2xl font-semibold text-emerald-600 tabular-nums">
+                <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
+                    <p className="text-xs font-medium text-gray-500">Filtered</p>
+                    <p className="mt-1 text-xl sm:text-2xl font-semibold text-emerald-600 tabular-nums">
                         ৳<CountUp end={filteredRevenue} separator="," duration={1.2} />
                     </p>
-                    <p className="mt-1 text-xs text-gray-400 tabular-nums">{filteredPayments.length} visible records</p>
+                    <p className="mt-1 text-[11px] sm:text-xs text-gray-400 tabular-nums">{filteredPayments.length} shown</p>
                 </div>
 
-                <div className="rounded-2xl border border-gray-200 bg-white p-5">
-                    <p className="text-xs font-medium text-gray-500">Average Payment</p>
-                    <p className="mt-1.5 text-2xl font-semibold text-gray-900 tabular-nums">
+                <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
+                    <p className="text-xs font-medium text-gray-500">Average</p>
+                    <p className="mt-1 text-xl sm:text-2xl font-semibold text-gray-900 tabular-nums">
                         ৳<CountUp end={averagePayment} separator="," duration={1.2} />
                     </p>
-                    <p className="mt-1 text-xs text-gray-400">Per successful parcel</p>
+                    <p className="mt-1 text-[11px] sm:text-xs text-gray-400">Per parcel</p>
                 </div>
 
-                <div className="rounded-2xl border border-gray-200 bg-white p-5">
-                    <p className="text-xs font-medium text-gray-500">Latest Payment</p>
-                    <p className="mt-1.5 text-2xl font-semibold text-gray-900 tabular-nums">
+                <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
+                    <p className="text-xs font-medium text-gray-500">Latest</p>
+                    <p className="mt-1 text-lg sm:text-2xl font-semibold text-gray-900 tabular-nums">
                         {latestPaymentDate ? latestPaymentDate.toLocaleDateString() : '—'}
                     </p>
-                    <p className="mt-1 text-xs text-gray-400 tabular-nums">
-                        {latestPaymentDate ? latestPaymentDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'No records yet'}
+                    <p className="mt-1 text-[11px] sm:text-xs text-gray-400 tabular-nums">
+                        {latestPaymentDate ? latestPaymentDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'No records'}
                     </p>
                 </div>
             </div>
 
-            {/* Toolbar: Search + Filters + Desktop Table/Card Toggle */}
+            {/* Toolbar: Search + Mobile Filter Popup + Desktop Filters & Toggle */}
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <div className="flex flex-col sm:flex-row gap-3 flex-1">
-                    <div className="relative flex-1 max-w-md">
-                        <svg className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                        </svg>
-                        <input
-                            type="text"
-                            placeholder="Search transaction, sender, receiver, or parcel"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#03373D]/25 focus:border-[#03373D]"
+                    <div className="flex items-center gap-2 flex-1 max-w-md">
+                        <div className="relative flex-1">
+                            <svg className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                            <input
+                                type="text"
+                                placeholder="Search transaction, sender, receiver, or parcel"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#03373D]/25 focus:border-[#03373D]"
+                            />
+                        </div>
+                        <FilterTriggerButton
+                            onClick={() => setFilterOpen(true)}
+                            activeCount={(methodFilter !== 'all' ? 1 : 0) + (dateFilter !== 'all' ? 1 : 0)}
                         />
                     </div>
 
-                    <div className="flex flex-wrap gap-2">
+                    <div className="hidden lg:flex flex-wrap gap-2">
                         <select
                             value={methodFilter}
                             onChange={(e) => setMethodFilter(e.target.value)}
@@ -333,6 +341,60 @@ const AdminPaymentLogs = () => {
                     )}
                 </>
             )}
+
+            <MobileFilterSheet
+                open={filterOpen}
+                onClose={() => setFilterOpen(false)}
+                title="Filter Payment Logs"
+                activeCount={(methodFilter !== 'all' ? 1 : 0) + (dateFilter !== 'all' ? 1 : 0)}
+                onReset={() => { setMethodFilter('all'); setDateFilter('all'); }}
+            >
+                <div>
+                    <p className="text-xs font-medium text-gray-500 mb-2">Payment Method</p>
+                    <div className="grid grid-cols-2 gap-2">
+                        {[
+                            { id: 'all', label: 'All methods' },
+                            { id: 'bkash', label: 'bKash' },
+                            { id: 'nagad', label: 'Nagad' },
+                            { id: 'bank', label: 'Bank' },
+                            { id: 'card', label: 'Card / Other' },
+                        ].map((m) => (
+                            <button
+                                key={m.id}
+                                type="button"
+                                onClick={() => setMethodFilter(m.id)}
+                                className={`py-2 px-3 rounded-xl border text-xs font-medium text-left cursor-pointer ${
+                                    methodFilter === m.id ? 'bg-[#03373D] text-white border-[#03373D]' : 'bg-white text-gray-700 border-gray-200'
+                                }`}
+                            >
+                                {m.label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+                <div>
+                    <p className="text-xs font-medium text-gray-500 mb-2">Date Range</p>
+                    <div className="grid grid-cols-2 gap-2">
+                        {[
+                            { id: 'all', label: 'All dates' },
+                            { id: 'today', label: 'Today' },
+                            { id: '7d', label: 'Last 7 days' },
+                            { id: '30d', label: 'Last 30 days' },
+                        ].map((d) => (
+                            <button
+                                key={d.id}
+                                type="button"
+                                onClick={() => setDateFilter(d.id)}
+                                className={`py-2 px-3 rounded-xl border text-xs font-medium text-left cursor-pointer ${
+                                    dateFilter === d.id ? 'bg-[#03373D] text-white border-[#03373D]' : 'bg-white text-gray-700 border-gray-200'
+                                }`}
+                            >
+                                {d.label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            </MobileFilterSheet>
         </div>
     );
 };

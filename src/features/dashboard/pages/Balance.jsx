@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import useAuth from '@/shared/hooks/useAuth';
 import useAxiosSecure from '@/shared/hooks/useAxiosSecure';
 import { BalanceLoader } from '@/shared/ui';
+import MobileFilterSheet, { FilterTriggerButton } from '@/shared/components/MobileFilterSheet';
 
 const BankIcon = () => (
     <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
@@ -73,6 +74,7 @@ const Balance = () => {
     const [withdrawing, setWithdrawing] = useState(false);
     const [txFilter, setTxFilter] = useState('all');
     const [txVisible, setTxVisible] = useState(6);
+    const [filterOpen, setFilterOpen] = useState(false);
     const [isDemoData, setIsDemoData] = useState(false);
 
     const fetchBalanceData = useCallback(async () => {
@@ -271,22 +273,22 @@ const Balance = () => {
                     )}
                 </div>
 
-                {/* Balanced 3-Card KPI Strip */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div className="rounded-2xl bg-[#03373D] p-5 text-white">
+                {/* Balanced 3-Card KPI Strip (2-col compact on mobile) */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+                    <div className="col-span-2 sm:col-span-1 rounded-2xl bg-[#03373D] p-4 sm:p-5 text-white">
                         <p className="text-xs font-medium text-white/75">Available Balance</p>
-                        <p className="mt-1.5 text-3xl font-semibold tabular-nums">৳{balance.toFixed(2)}</p>
+                        <p className="mt-1 text-2xl sm:text-3xl font-semibold tabular-nums">৳{balance.toFixed(2)}</p>
                         <p className="mt-1 text-xs text-white/60">Ready to withdraw</p>
                     </div>
-                    <div className="rounded-2xl border border-gray-200 bg-white p-5">
+                    <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
                         <p className="text-xs font-medium text-gray-500">This Month</p>
-                        <p className="mt-1.5 text-3xl font-semibold text-gray-900 tabular-nums">৳{thisMonthCredits.toFixed(2)}</p>
-                        <p className="mt-1 text-xs text-gray-400">Credited this month</p>
+                        <p className="mt-1 text-xl sm:text-3xl font-semibold text-gray-900 tabular-nums">৳{thisMonthCredits.toFixed(2)}</p>
+                        <p className="mt-1 text-[11px] sm:text-xs text-gray-400">Credited</p>
                     </div>
-                    <div className="rounded-2xl border border-gray-200 bg-white p-5">
-                        <p className="text-xs font-medium text-gray-500">Total Withdrawn</p>
-                        <p className="mt-1.5 text-3xl font-semibold text-gray-900 tabular-nums">৳{totalWithdrawn.toFixed(2)}</p>
-                        <p className="mt-1 text-xs text-gray-400">All-time payouts</p>
+                    <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
+                        <p className="text-xs font-medium text-gray-500">Withdrawn</p>
+                        <p className="mt-1 text-xl sm:text-3xl font-semibold text-gray-900 tabular-nums">৳{totalWithdrawn.toFixed(2)}</p>
+                        <p className="mt-1 text-[11px] sm:text-xs text-gray-400">All-time payouts</p>
                     </div>
                 </div>
 
@@ -488,9 +490,13 @@ const Balance = () => {
 
                     {/* Right Column: Transaction History Ledger */}
                     <div className="rounded-2xl border border-gray-200 bg-white overflow-hidden">
-                        <div className="px-5 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
+                        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between gap-3">
                             <h2 className="text-base font-semibold text-gray-900">Transaction History</h2>
-                            <div className="inline-flex items-center bg-gray-50 border border-gray-200 rounded-xl p-1">
+                            <FilterTriggerButton
+                                onClick={() => setFilterOpen(true)}
+                                activeCount={txFilter !== 'all' ? 1 : 0}
+                            />
+                            <div className="hidden lg:inline-flex items-center bg-gray-50 border border-gray-200 rounded-xl p-1">
                                 {[
                                     { id: 'all', label: 'All' },
                                     { id: 'credit', label: 'Credits' },
@@ -583,6 +589,33 @@ const Balance = () => {
                     </div>
                 </div>
             </div>
+
+            <MobileFilterSheet
+                open={filterOpen}
+                onClose={() => setFilterOpen(false)}
+                title="Filter Transactions"
+                activeCount={txFilter !== 'all' ? 1 : 0}
+                onReset={() => { setTxFilter('all'); setTxVisible(6); }}
+            >
+                <div className="grid grid-cols-3 gap-2">
+                    {[
+                        { id: 'all', label: 'All' },
+                        { id: 'credit', label: 'Credits' },
+                        { id: 'debit', label: 'Debits' },
+                    ].map((tab) => (
+                        <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => { setTxFilter(tab.id); setTxVisible(6); }}
+                            className={`py-2 px-3 rounded-xl border text-xs font-medium cursor-pointer ${
+                                txFilter === tab.id ? 'bg-[#03373D] text-white border-[#03373D]' : 'bg-white text-gray-700 border-gray-200'
+                            }`}
+                        >
+                            {tab.label}
+                        </button>
+                    ))}
+                </div>
+            </MobileFilterSheet>
         </>
     );
 };

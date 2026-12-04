@@ -103,23 +103,23 @@ const RiderEarnings = () => {
                     </div>
                 </div>
 
-                {/* KPI Strip */}
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                {/* KPI Strip (2-col compact on mobile) */}
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
                     <div className="rounded-xl bg-[#03373D] p-4 text-white">
                         <p className="text-xs font-medium text-white/75">Current Balance</p>
-                        <p className="mt-1.5 text-2xl font-semibold tabular-nums">{formatCurrency(stats.currentBalance)}</p>
+                        <p className="mt-1 text-xl sm:text-2xl font-semibold tabular-nums">{formatCurrency(stats.currentBalance)}</p>
                     </div>
                     <div className="rounded-xl border border-gray-200 bg-white p-4">
                         <p className="text-xs font-medium text-gray-500">Total Earnings</p>
-                        <p className="mt-1.5 text-2xl font-semibold text-emerald-600 tabular-nums">{formatCurrency(stats.totalEarnings)}</p>
+                        <p className="mt-1 text-xl sm:text-2xl font-semibold text-emerald-600 tabular-nums">{formatCurrency(stats.totalEarnings)}</p>
                     </div>
                     <div className="rounded-xl border border-gray-200 bg-white p-4">
                         <p className="text-xs font-medium text-gray-500">Delivered Jobs</p>
-                        <p className="mt-1.5 text-2xl font-semibold text-gray-900 tabular-nums">{stats.completedCount}</p>
+                        <p className="mt-1 text-xl sm:text-2xl font-semibold text-gray-900 tabular-nums">{stats.completedCount}</p>
                     </div>
                     <div className="rounded-xl border border-gray-200 bg-white p-4">
                         <p className="text-xs font-medium text-gray-500">Ledger Entries</p>
-                        <p className="mt-1.5 text-2xl font-semibold text-gray-900 tabular-nums">{transactions.length}</p>
+                        <p className="mt-1 text-xl sm:text-2xl font-semibold text-gray-900 tabular-nums">{transactions.length}</p>
                     </div>
                 </div>
 

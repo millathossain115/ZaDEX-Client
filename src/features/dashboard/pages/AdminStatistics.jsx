@@ -174,46 +174,46 @@ const AdminStatistics = () => {
                 </Link>
             </div>
 
-            {/* Primary KPI Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                <div className="rounded-2xl bg-[#03373D] p-5 text-white">
-                    <div className="flex items-center justify-between mb-3">
+            {/* Primary KPI Cards (2-col compact on mobile) */}
+            <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+                <div className="rounded-2xl bg-[#03373D] p-4 sm:p-5 text-white">
+                    <div className="flex items-center justify-between mb-2 sm:mb-3">
                         <span className="text-xs font-medium text-white/75">Total Revenue</span>
                         <span className="text-[11px] font-medium bg-emerald-400 text-[#03373D] px-2 py-0.5 rounded-md">Paid</span>
                     </div>
-                    <p className="text-3xl font-semibold tabular-nums leading-tight">
+                    <p className="text-2xl sm:text-3xl font-semibold tabular-nums leading-tight">
                         ৳<CountUp end={stats.totalEarnings} separator="," duration={1.2} />
                     </p>
                 </div>
 
-                <div className="rounded-2xl border border-gray-200 bg-white p-5">
-                    <div className="flex items-center justify-between mb-3">
-                        <span className="text-xs font-medium text-gray-500">Total Parcels</span>
+                <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
+                    <div className="flex items-center justify-between mb-2 sm:mb-3">
+                        <span className="text-xs font-medium text-gray-500">Parcels</span>
                         <span className="text-[11px] font-medium text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md tabular-nums">
-                            +{stats.todayParcels} today
+                            +{stats.todayParcels}
                         </span>
                     </div>
-                    <p className="text-3xl font-semibold text-gray-900 tabular-nums leading-tight">
+                    <p className="text-2xl sm:text-3xl font-semibold text-gray-900 tabular-nums leading-tight">
                         <CountUp end={stats.totalParcels} duration={1.2} />
                     </p>
                 </div>
 
-                <div className="rounded-2xl border border-gray-200 bg-white p-5">
-                    <div className="flex items-center justify-between mb-3">
+                <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
+                    <div className="flex items-center justify-between mb-2 sm:mb-3">
                         <span className="text-xs font-medium text-gray-500">Active Riders</span>
                         <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">Online</span>
                     </div>
-                    <p className="text-3xl font-semibold text-gray-900 tabular-nums leading-tight">
+                    <p className="text-2xl sm:text-3xl font-semibold text-gray-900 tabular-nums leading-tight">
                         <CountUp end={stats.activeRiders} duration={1.2} />
                     </p>
                 </div>
 
-                <div className="rounded-2xl border border-gray-200 bg-white p-5">
-                    <div className="flex items-center justify-between mb-3">
+                <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
+                    <div className="flex items-center justify-between mb-2 sm:mb-3">
                         <span className="text-xs font-medium text-gray-500">Delivery Rate</span>
-                        <span className="text-[11px] font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md">Success</span>
+                        <span className="text-[11px] font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md">Rate</span>
                     </div>
-                    <p className="text-3xl font-semibold text-gray-900 tabular-nums leading-tight">
+                    <p className="text-2xl sm:text-3xl font-semibold text-gray-900 tabular-nums leading-tight">
                         <CountUp end={deliveryRate} duration={1.2} />%
                     </p>
                 </div>

@@ -47,7 +47,7 @@ const ParcelStats = ({ parcels, activeFilter = 'all', onFilterChange }) => {
     ];
 
     return (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mb-4 sm:mb-6">
             {stats.map(stat => {
                 const isActive = activeFilter === stat.id;
                 return (
@@ -55,7 +55,7 @@ const ParcelStats = ({ parcels, activeFilter = 'all', onFilterChange }) => {
                         key={stat.id}
                         type="button"
                         onClick={() => onFilterChange && onFilterChange(stat.id)}
-                        className={`rounded-xl border p-4 text-left cursor-pointer transition-colors duration-150 ${
+                        className={`rounded-xl border p-3 sm:p-4 text-left cursor-pointer transition-colors duration-150 ${
                             isActive
                                 ? 'bg-[#03373D]/5 border-[#03373D]'
                                 : 'bg-white border-gray-200 hover:border-gray-300'

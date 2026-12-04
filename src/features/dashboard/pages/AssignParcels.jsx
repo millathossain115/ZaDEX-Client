@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import useAxiosSecure from '@/shared/hooks/useAxiosSecure';
 import { calculateRiderReward } from '@/features/dashboard/shared/riderUtils';
 import { AssignParcelsLoader } from '@/shared/ui';
+import MobileFilterSheet, { FilterTriggerButton } from '@/shared/components/MobileFilterSheet';
 
 const AssignParcels = () => {
     const axiosSecure = useAxiosSecure();
@@ -14,6 +15,7 @@ const AssignParcels = () => {
     const [paymentFilter, setPaymentFilter] = useState('all');
     const [routeFilter, setRouteFilter] = useState('all');
     const [viewMode, setViewMode] = useState('table'); // desktop toggle: 'table' | 'card'
+    const [filterOpen, setFilterOpen] = useState(false);
 
     // Modal State
     const [selectedParcelForModal, setSelectedParcelForModal] = useState(null);
@@ -239,23 +241,29 @@ const AssignParcels = () => {
                 </div>
             </div>
 
-            {/* Toolbar: Search + Filters + Desktop Table/Card Toggle */}
+            {/* Toolbar: Search + Mobile Filter Popup + Desktop Filters & Toggle */}
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <div className="flex flex-col sm:flex-row gap-3 flex-1">
-                    <div className="relative flex-1 max-w-md">
-                        <svg className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                        </svg>
-                        <input
-                            type="text"
-                            placeholder="Search parcel, sender, receiver, phone, or district"
-                            value={parcelSearchQuery}
-                            onChange={(e) => setParcelSearchQuery(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#03373D]/25 focus:border-[#03373D]"
+                    <div className="flex items-center gap-2 flex-1 max-w-md">
+                        <div className="relative flex-1">
+                            <svg className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                            <input
+                                type="text"
+                                placeholder="Search parcel, sender, receiver, phone, or district"
+                                value={parcelSearchQuery}
+                                onChange={(e) => setParcelSearchQuery(e.target.value)}
+                                className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#03373D]/25 focus:border-[#03373D]"
+                            />
+                        </div>
+                        <FilterTriggerButton
+                            onClick={() => setFilterOpen(true)}
+                            activeCount={(paymentFilter !== 'all' ? 1 : 0) + (routeFilter !== 'all' ? 1 : 0)}
                         />
                     </div>
 
-                    <div className="flex flex-wrap gap-2">
+                    <div className="hidden lg:flex flex-wrap gap-2">
                         <select
                             value={paymentFilter}
                             onChange={(e) => setPaymentFilter(e.target.value)}
@@ -465,6 +473,57 @@ const AssignParcels = () => {
                     )}
                 </>
             )}
+
+            <MobileFilterSheet
+                open={filterOpen}
+                onClose={() => setFilterOpen(false)}
+                title="Filter Dispatch Queue"
+                activeCount={(paymentFilter !== 'all' ? 1 : 0) + (routeFilter !== 'all' ? 1 : 0)}
+                onReset={() => { setPaymentFilter('all'); setRouteFilter('all'); }}
+            >
+                <div>
+                    <p className="text-xs font-medium text-gray-500 mb-2">Payment Status</p>
+                    <div className="grid grid-cols-3 gap-2">
+                        {[
+                            { id: 'all', label: 'All' },
+                            { id: 'paid', label: 'Paid' },
+                            { id: 'unpaid', label: 'Unpaid' },
+                        ].map((p) => (
+                            <button
+                                key={p.id}
+                                type="button"
+                                onClick={() => setPaymentFilter(p.id)}
+                                className={`py-2 px-3 rounded-xl border text-xs font-medium cursor-pointer ${
+                                    paymentFilter === p.id ? 'bg-[#03373D] text-white border-[#03373D]' : 'bg-white text-gray-700 border-gray-200'
+                                }`}
+                            >
+                                {p.label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+                <div>
+                    <p className="text-xs font-medium text-gray-500 mb-2">Route Type</p>
+                    <div className="grid grid-cols-3 gap-2">
+                        {[
+                            { id: 'all', label: 'All' },
+                            { id: 'same', label: 'Same' },
+                            { id: 'cross', label: 'Inter' },
+                        ].map((r) => (
+                            <button
+                                key={r.id}
+                                type="button"
+                                onClick={() => setRouteFilter(r.id)}
+                                className={`py-2 px-3 rounded-xl border text-xs font-medium cursor-pointer ${
+                                    routeFilter === r.id ? 'bg-[#03373D] text-white border-[#03373D]' : 'bg-white text-gray-700 border-gray-200'
+                                }`}
+                            >
+                                {r.label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            </MobileFilterSheet>
         </div>
     );
 };

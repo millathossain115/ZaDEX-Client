@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import useAxiosSecure from '@/shared/hooks/useAxiosSecure';
 import { calculateRiderReward } from '@/features/dashboard/shared/riderUtils';
 import { AllParcelsLoader } from '@/shared/ui';
+import MobileFilterSheet, { FilterTriggerButton } from '@/shared/components/MobileFilterSheet';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -60,6 +61,7 @@ const AllParcels = () => {
     const [search, setSearch] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
     const [viewMode, setViewMode] = useState('table'); // desktop toggle: 'table' | 'card'
+    const [filterOpen, setFilterOpen] = useState(false);
 
     const [viewModal, setViewModal] = useState(false);
     const [editModal, setEditModal] = useState(false);
@@ -270,7 +272,7 @@ const AllParcels = () => {
 
             {/* Bulk Action Bar */}
             {selectedIds.length > 0 && (
-                <div className="fixed bottom-4 sm:bottom-8 left-1/2 -translate-x-1/2 z-40 bg-[#03373D] text-white px-4 py-3 rounded-2xl shadow-xl flex flex-wrap items-center justify-center gap-3 w-[94%] sm:w-auto max-w-xl">
+                <div className="fixed bottom-20 lg:bottom-8 left-1/2 -translate-x-1/2 z-40 bg-[#03373D] text-white px-4 py-3 rounded-2xl shadow-xl flex flex-wrap items-center justify-center gap-3 w-[94%] sm:w-auto max-w-xl">
                     <div className="flex items-center gap-2">
                         <span className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center font-semibold text-xs tabular-nums">
                             {selectedIds.length}
@@ -357,23 +359,29 @@ const AllParcels = () => {
                 })}
             </div>
 
-            {/* Toolbar: Search + Time Range + Desktop Table/Card Toggle */}
+            {/* Toolbar: Search + Mobile Filter Popup + Desktop Time Range & Table/Card Toggle */}
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <div className="flex flex-col sm:flex-row gap-3 flex-1">
-                    <div className="relative flex-1 max-w-md">
-                        <svg className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                        </svg>
-                        <input
-                            type="text"
-                            placeholder="Search by parcel, sender, ID, or phone"
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#03373D]/25 focus:border-[#03373D]"
+                    <div className="flex items-center gap-2 flex-1 max-w-md">
+                        <div className="relative flex-1">
+                            <svg className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                            <input
+                                type="text"
+                                placeholder="Search by parcel, sender, ID, or phone"
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#03373D]/25 focus:border-[#03373D]"
+                            />
+                        </div>
+                        <FilterTriggerButton
+                            onClick={() => setFilterOpen(true)}
+                            activeCount={(filter !== 'all' ? 1 : 0) + (dateFilter !== 'all' ? 1 : 0)}
                         />
                     </div>
 
-                    <div className="inline-flex flex-wrap items-center bg-white border border-gray-200 rounded-xl p-1 self-start">
+                    <div className="hidden lg:inline-flex flex-wrap items-center bg-white border border-gray-200 rounded-xl p-1 self-start">
                         {[
                             { id: 'all', label: 'All' },
                             { id: 'today', label: 'Today' },
@@ -831,6 +839,54 @@ const AllParcels = () => {
                     </div>
                 </div>
             )}
+
+            <MobileFilterSheet
+                open={filterOpen}
+                onClose={() => setFilterOpen(false)}
+                title="Filter Parcels"
+                activeCount={(filter !== 'all' ? 1 : 0) + (dateFilter !== 'all' ? 1 : 0)}
+                onReset={() => { setFilter('all'); setDateFilter('all'); }}
+            >
+                <div>
+                    <p className="text-xs font-medium text-gray-500 mb-2">Parcel Status</p>
+                    <div className="grid grid-cols-2 gap-2">
+                        {statusCards.map((c) => (
+                            <button
+                                key={c.key}
+                                type="button"
+                                onClick={() => setFilter(c.key)}
+                                className={`py-2 px-3 rounded-xl border text-xs font-medium text-left cursor-pointer ${
+                                    filter === c.key ? 'bg-[#03373D] text-white border-[#03373D]' : 'bg-white text-gray-700 border-gray-200'
+                                }`}
+                            >
+                                {c.label} ({c.count})
+                            </button>
+                        ))}
+                    </div>
+                </div>
+                <div>
+                    <p className="text-xs font-medium text-gray-500 mb-2">Time Range</p>
+                    <div className="grid grid-cols-2 gap-2">
+                        {[
+                            { id: 'all', label: 'All' },
+                            { id: 'today', label: 'Today' },
+                            { id: '7days', label: 'Last 7 Days' },
+                            { id: 'month', label: 'This Month' },
+                        ].map((r) => (
+                            <button
+                                key={r.id}
+                                type="button"
+                                onClick={() => setDateFilter(r.id)}
+                                className={`py-2 px-3 rounded-xl border text-xs font-medium text-left cursor-pointer ${
+                                    dateFilter === r.id ? 'bg-[#03373D] text-white border-[#03373D]' : 'bg-white text-gray-700 border-gray-200'
+                                }`}
+                            >
+                                {r.label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            </MobileFilterSheet>
         </div>
     );
 };

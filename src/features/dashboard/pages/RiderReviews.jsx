@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import useAxiosSecure from '@/shared/hooks/useAxiosSecure';
 import { RiderReviewsLoader } from '@/shared/ui';
+import MobileFilterSheet, { FilterTriggerButton } from '@/shared/components/MobileFilterSheet';
 
 const RiderReviews = () => {
     const axiosSecure = useAxiosSecure();
@@ -9,6 +10,7 @@ const RiderReviews = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [sortBy, setSortBy] = useState('delivered'); // 'delivered' | 'rate' | 'rating'
     const [viewMode, setViewMode] = useState('table'); // desktop toggle: 'table' | 'card'
+    const [filterOpen, setFilterOpen] = useState(false);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -88,23 +90,29 @@ const RiderReviews = () => {
             {riders.length > 0 && (
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                     <div className="flex flex-col sm:flex-row gap-3 flex-1">
-                        <div className="relative flex-1 max-w-md">
-                            <svg className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                            </svg>
-                            <input
-                                type="text"
-                                placeholder="Search rider name or email"
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#03373D]/25 focus:border-[#03373D]"
+                        <div className="flex items-center gap-2 flex-1 max-w-md">
+                            <div className="relative flex-1">
+                                <svg className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                                <input
+                                    type="text"
+                                    placeholder="Search rider name or email"
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#03373D]/25 focus:border-[#03373D]"
+                                />
+                            </div>
+                            <FilterTriggerButton
+                                onClick={() => setFilterOpen(true)}
+                                activeCount={sortBy !== 'delivered' ? 1 : 0}
                             />
                         </div>
 
                         <select
                             value={sortBy}
                             onChange={(e) => setSortBy(e.target.value)}
-                            className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#03373D]/25 cursor-pointer self-start"
+                            className="hidden lg:block rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#03373D]/25 cursor-pointer self-start"
                         >
                             <option value="delivered">Sort: Most Delivered</option>
                             <option value="rate">Sort: Completion Rate</option>
@@ -263,6 +271,36 @@ const RiderReviews = () => {
                     )}
                 </>
             )}
+
+            <MobileFilterSheet
+                open={filterOpen}
+                onClose={() => setFilterOpen(false)}
+                title="Sort Riders"
+                activeCount={sortBy !== 'delivered' ? 1 : 0}
+                onReset={() => setSortBy('delivered')}
+            >
+                <div>
+                    <p className="text-xs font-medium text-gray-500 mb-2">Sort By</p>
+                    <div className="grid grid-cols-1 gap-2">
+                        {[
+                            { id: 'delivered', label: 'Most Delivered' },
+                            { id: 'rate', label: 'Completion Rate' },
+                            { id: 'rating', label: 'Highest Rating' },
+                        ].map((s) => (
+                            <button
+                                key={s.id}
+                                type="button"
+                                onClick={() => setSortBy(s.id)}
+                                className={`py-2.5 px-3 rounded-xl border text-xs font-medium text-left cursor-pointer ${
+                                    sortBy === s.id ? 'bg-[#03373D] text-white border-[#03373D]' : 'bg-white text-gray-700 border-gray-200'
+                                }`}
+                            >
+                                {s.label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            </MobileFilterSheet>
         </div>
     );
 };

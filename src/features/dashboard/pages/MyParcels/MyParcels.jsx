@@ -7,6 +7,7 @@ import ParcelRow from './components/ParcelRow';
 import EditParcelModal from './components/EditParcelModal';
 import DeleteParcelModal from './components/DeleteParcelModal';
 import { MyParcelsLoader } from '@/shared/ui';
+import MobileFilterSheet, { FilterTriggerButton } from '@/shared/components/MobileFilterSheet';
 
 const MyParcels = () => {
     const axiosSecure = useAxiosSecure();
@@ -16,6 +17,7 @@ const MyParcels = () => {
     const [filterStatus, setFilterStatus] = useState('all');
     const [searchQuery, setSearchQuery] = useState('');
     const [viewMode, setViewMode] = useState('table'); // desktop toggle: 'table' | 'card'
+    const [filterOpen, setFilterOpen] = useState(false);
 
     // Edit modal state
     const [editModal, setEditModal] = useState(false);
@@ -143,19 +145,25 @@ const MyParcels = () => {
             {/* Stats Cards */}
             <ParcelStats parcels={parcels} activeFilter={filterStatus} onFilterChange={setFilterStatus} />
 
-            {/* Toolbar: Search + Desktop Card/Table Toggle */}
+            {/* Toolbar: Search + Mobile Filter Popup + Desktop Card/Table Toggle */}
             {parcels.length > 0 && (
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-5">
-                    <div className="relative flex-1 max-w-md">
-                        <svg className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                        </svg>
-                        <input
-                            type="text"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Search by parcel, receiver, district, or ID"
-                            className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#03373D]/25 focus:border-[#03373D] transition-colors duration-150"
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-4 sm:mb-5">
+                    <div className="flex items-center gap-2 flex-1 max-w-md">
+                        <div className="relative flex-1">
+                            <svg className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                            <input
+                                type="text"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder="Search by parcel, receiver, district, or ID"
+                                className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#03373D]/25 focus:border-[#03373D] transition-colors duration-150"
+                            />
+                        </div>
+                        <FilterTriggerButton
+                            onClick={() => setFilterOpen(true)}
+                            activeCount={filterStatus !== 'all' ? 1 : 0}
                         />
                     </div>
 
@@ -289,6 +297,39 @@ const MyParcels = () => {
                     showToast={showToast}
                 />
             )}
+
+            <MobileFilterSheet
+                open={filterOpen}
+                onClose={() => setFilterOpen(false)}
+                title="Filter Parcels"
+                activeCount={filterStatus !== 'all' ? 1 : 0}
+                onReset={() => setFilterStatus('all')}
+            >
+                <div>
+                    <p className="text-xs font-medium text-gray-500 mb-2">Parcel Status</p>
+                    <div className="grid grid-cols-2 gap-2">
+                        {[
+                            { id: 'all', label: 'All Parcels' },
+                            { id: 'pending', label: 'Pending' },
+                            { id: 'shipped', label: 'Shipped' },
+                            { id: 'delivered', label: 'Delivered' },
+                        ].map((s) => (
+                            <button
+                                key={s.id}
+                                type="button"
+                                onClick={() => setFilterStatus(s.id)}
+                                className={`py-2 px-3 rounded-xl border text-xs font-medium text-left cursor-pointer ${
+                                    filterStatus === s.id
+                                        ? 'bg-[#03373D] text-white border-[#03373D]'
+                                        : 'bg-white text-gray-700 border-gray-200'
+                                }`}
+                            >
+                                {s.label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            </MobileFilterSheet>
         </div>
     );
 };

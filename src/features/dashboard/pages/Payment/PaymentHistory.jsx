@@ -4,6 +4,7 @@ import useAxiosSecure from '@/shared/hooks/useAxiosSecure';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { PaymentHistoryLoader } from '@/shared/ui';
+import MobileFilterSheet, { FilterTriggerButton } from '@/shared/components/MobileFilterSheet';
 
 const PaymentHistory = () => {
     const { user } = useAuth();
@@ -13,6 +14,7 @@ const PaymentHistory = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [methodFilter, setMethodFilter] = useState('all');
     const [viewMode, setViewMode] = useState('table'); // desktop toggle: 'table' | 'card'
+    const [filterOpen, setFilterOpen] = useState(false);
 
     useEffect(() => {
         if (user?.email) {
@@ -142,20 +144,20 @@ const PaymentHistory = () => {
             </div>
 
             {/* Summary KPI Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                <div className="bg-[#03373D] rounded-xl p-5 text-white">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 mb-5">
+                <div className="col-span-2 md:col-span-1 bg-[#03373D] rounded-xl p-4 sm:p-5 text-white">
                     <p className="text-xs font-medium text-white/75">Total paid</p>
-                    <h2 className="text-3xl font-semibold tabular-nums mt-1">৳{formatCurrency(totalPaid)}</h2>
+                    <h2 className="text-2xl sm:text-3xl font-semibold tabular-nums mt-1">৳{formatCurrency(totalPaid)}</h2>
                 </div>
 
-                <div className="bg-white rounded-xl p-5 border border-gray-200">
+                <div className="bg-white rounded-xl p-4 sm:p-5 border border-gray-200">
                     <p className="text-xs font-medium text-gray-500">Paid transactions</p>
-                    <h2 className="text-3xl font-semibold text-gray-900 tabular-nums mt-1">{payments.length}</h2>
+                    <h2 className="text-2xl sm:text-3xl font-semibold text-gray-900 tabular-nums mt-1">{payments.length}</h2>
                 </div>
 
-                <div className="bg-white rounded-xl p-5 border border-gray-200">
+                <div className="bg-white rounded-xl p-4 sm:p-5 border border-gray-200">
                     <p className="text-xs font-medium text-gray-500">Latest payment</p>
-                    <h2 className="text-2xl font-semibold text-gray-900 tabular-nums mt-1">
+                    <h2 className="text-xl sm:text-2xl font-semibold text-gray-900 tabular-nums mt-1">
                         {latestPayment ? `৳${formatCurrency(getPaymentAmount(latestPayment))}` : '৳0'}
                     </h2>
                     <p className="text-xs text-gray-500 mt-0.5">{latestPaymentLabel}</p>
@@ -174,23 +176,29 @@ const PaymentHistory = () => {
                 </div>
             ) : (
                 <>
-                    {/* Toolbar: Search + Method Filter + Desktop View Toggle */}
+                    {/* Toolbar: Search + Mobile Filter Popup + Desktop Method Filter & View Toggle */}
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-5">
                         <div className="flex flex-col sm:flex-row gap-3 flex-1">
-                            <div className="relative flex-1 max-w-md">
-                                <svg className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                </svg>
-                                <input
-                                    type="text"
-                                    value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
-                                    placeholder="Search by parcel, transaction ID, or receiver"
-                                    className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#03373D]/25 focus:border-[#03373D] transition-colors duration-150"
+                            <div className="flex items-center gap-2 flex-1 max-w-md">
+                                <div className="relative flex-1">
+                                    <svg className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                    </svg>
+                                    <input
+                                        type="text"
+                                        value={searchQuery}
+                                        onChange={(e) => setSearchQuery(e.target.value)}
+                                        placeholder="Search by parcel, transaction ID, or receiver"
+                                        className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#03373D]/25 focus:border-[#03373D] transition-colors duration-150"
+                                    />
+                                </div>
+                                <FilterTriggerButton
+                                    onClick={() => setFilterOpen(true)}
+                                    activeCount={methodFilter !== 'all' ? 1 : 0}
                                 />
                             </div>
 
-                            <div className="inline-flex items-center bg-white border border-gray-200 rounded-xl p-1 self-start">
+                            <div className="hidden lg:inline-flex items-center bg-white border border-gray-200 rounded-xl p-1 self-start">
                                 {[
                                     { id: 'all', label: 'All' },
                                     { id: 'card', label: 'Card' },
@@ -386,6 +394,39 @@ const PaymentHistory = () => {
                     )}
                 </>
             )}
+
+            <MobileFilterSheet
+                open={filterOpen}
+                onClose={() => setFilterOpen(false)}
+                title="Filter Payments"
+                activeCount={methodFilter !== 'all' ? 1 : 0}
+                onReset={() => setMethodFilter('all')}
+            >
+                <div>
+                    <p className="text-xs font-medium text-gray-500 mb-2">Payment Method</p>
+                    <div className="grid grid-cols-2 gap-2">
+                        {[
+                            { id: 'all', label: 'All Methods' },
+                            { id: 'card', label: 'Card' },
+                            { id: 'bkash', label: 'bKash' },
+                            { id: 'nagad', label: 'Nagad' },
+                        ].map((m) => (
+                            <button
+                                key={m.id}
+                                type="button"
+                                onClick={() => setMethodFilter(m.id)}
+                                className={`py-2 px-3 rounded-xl border text-xs font-medium text-left cursor-pointer ${
+                                    methodFilter === m.id
+                                        ? 'bg-[#03373D] text-white border-[#03373D]'
+                                        : 'bg-white text-gray-700 border-gray-200'
+                                }`}
+                            >
+                                {m.label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            </MobileFilterSheet>
         </div>
     );
 };

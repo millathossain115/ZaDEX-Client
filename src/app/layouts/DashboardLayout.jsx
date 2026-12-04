@@ -5,6 +5,7 @@ import useAuth from '@/shared/hooks/useAuth';
 import useUserRole from '@/shared/hooks/useUserRole';
 import logo from '@/assets/logos/Zadex-fav.svg';
 import RouteTitle from '@/shared/components/RouteTitle';
+import MobileBottomNav from '@/shared/components/MobileBottomNav';
 
 const DashboardLayout = () => {
     const { user, loading: authLoading, logOut } = useAuth();
@@ -281,16 +282,8 @@ const DashboardLayout = () => {
             <RouteTitle />
             <nav className="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-40">
                 <div className="px-4 sm:px-6 lg:px-8">
-                    <div className="flex justify-between items-center h-16">
-                        <div className="flex items-center gap-4">
-                            <button
-                                onClick={() => setSidebarOpen(!sidebarOpen)}
-                                className="lg:hidden p-2 rounded-lg text-gray-600 hover:bg-gray-100 transition"
-                            >
-                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                                </svg>
-                            </button>
+                    <div className="flex justify-between items-center h-14 lg:h-16">
+                        <div className="flex items-center gap-3">
                             <Link to="/" className="flex items-center gap-2">
                                 <img src={logo} alt="Zadex" className="h-7" />
                                 <span className="text-xl font-semibold tracking-tight text-gray-900">Za<span className="text-[#0d9051]">DEX</span></span>
@@ -414,11 +407,24 @@ const DashboardLayout = () => {
 
             <div className="flex">
                 {sidebarOpen && (
-                    <div className="fixed inset-0 bg-black/40 z-40 lg:hidden" onClick={closeSidebar}></div>
+                    <div className="fixed inset-0 bg-black/45 z-50 lg:hidden" onClick={closeSidebar} />
                 )}
 
-                <aside className={`fixed lg:sticky top-16 left-0 z-50 lg:z-auto h-[calc(100vh-4rem)] w-72 bg-white border-r border-gray-200 shadow-md lg:shadow-none transform transition-transform duration-200 ease-in-out ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
+                <aside className={`fixed lg:sticky top-0 lg:top-16 left-0 z-50 lg:z-auto h-full lg:h-[calc(100vh-4rem)] w-72 max-w-[82vw] bg-white border-r border-gray-200 shadow-2xl lg:shadow-none transform transition-transform duration-200 ease-in-out ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
                     <div className="flex flex-col h-full p-5">
+                        <div className="flex items-center justify-between mb-3 lg:hidden">
+                            <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">{accountRoleLabel} Menu</span>
+                            <button
+                                type="button"
+                                onClick={closeSidebar}
+                                className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-700 cursor-pointer"
+                                aria-label="Close drawer"
+                            >
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
                         <div className={`rounded-2xl p-4 mb-6 text-white ${isAdmin ? 'bg-linear-to-br from-[#1a1a2e] to-[#16213e]' : isRider ? 'bg-linear-to-br from-[#7c2d12] to-[#c2410c]' : 'bg-linear-to-br from-[#03373D] to-[#025a63]'}`}>
                             <div className="flex items-center gap-3">
                                 <div className="w-11 h-11 rounded-full bg-white/20 flex items-center justify-center font-bold text-lg overflow-hidden">
@@ -445,6 +451,19 @@ const DashboardLayout = () => {
                             renderUserNav()
                         )}
 
+                        <div className="lg:hidden pt-3 mt-2 border-t border-gray-100 space-y-1">
+                            <p className={sectionLabelClass}>Explore</p>
+                            <div className="grid grid-cols-2 gap-1 px-2">
+                                <NavLink to="/" end className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100 hover:text-[#03373D]" onClick={closeSidebar}>Home</NavLink>
+                                <NavLink to="/coverage" className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100 hover:text-[#03373D]" onClick={closeSidebar}>Coverage</NavLink>
+                                <NavLink to="/pricing" className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100 hover:text-[#03373D]" onClick={closeSidebar}>Pricing</NavLink>
+                                <NavLink to="/about" className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100 hover:text-[#03373D]" onClick={closeSidebar}>About Us</NavLink>
+                                {!isAdmin && !isRider && (
+                                    <NavLink to="/rider" className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100 hover:text-[#03373D]" onClick={closeSidebar}>Be a Rider</NavLink>
+                                )}
+                            </div>
+                        </div>
+
                         <div className="pt-4 border-t border-gray-100">
                             <button
                                 onClick={handleLogout}
@@ -459,10 +478,18 @@ const DashboardLayout = () => {
                     </div>
                 </aside>
 
-                <main className="flex-1 p-6 lg:p-10 min-h-[calc(100vh-4rem)]">
+                <main className="flex-1 p-4 sm:p-6 pb-24 lg:p-10 min-h-[calc(100vh-3.5rem)] lg:min-h-[calc(100vh-4rem)]">
                     <Outlet />
                 </main>
             </div>
+
+            {/* Mobile Bottom App Navbar (Role-wise 4 tabs + Menu Drawer Trigger) */}
+            <MobileBottomNav
+                isAdmin={isAdmin}
+                isRider={isRider}
+                menuOpen={sidebarOpen}
+                onOpenMenu={() => setSidebarOpen(true)}
+            />
         </div>
     );
 };

@@ -6,7 +6,7 @@ import RouteTitle from '@/shared/components/RouteTitle';
 
 const RootLayout = () => {
     return (
-        <div>
+        <div className="pb-16 lg:pb-0">
             <RouteTitle />
             <Navbar></Navbar>
             <Outlet></Outlet>
